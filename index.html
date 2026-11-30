@@ -257,7 +257,7 @@ const defaults=()=>({
     {id:'sand',name:'砂',desc:'バンカーから一発でカップイン',pts:3},
     {id:'sao',name:'竿',desc:'「竿」と宣言して入れた',pts:3},
     {id:'near',name:'ニアピン',desc:'パー3でピンに一番近い人（1人だけ）',pts:3,one:true,par:3},
-    {id:'dora',name:'ドラコン',desc:'パー4・5で一番飛んだ人（1人だけ）',pts:3,one:true,par:45},
+    {id:'dora',name:'ドラコン',desc:'ロング（パー5）で一番飛んだ人（1人だけ）',pts:3,one:true,par:5},
     {id:'birdie',name:'バーディー',desc:'バーディー以上で自動加点（ボタン不要）',pts:5,auto:'birdie'},
     {id:'gyakufun',name:'逆噴',desc:'逆噴射',pts:-3},
     {id:'maron',name:'マロン',desc:'オプション（使う時はチェック）',pts:-3,on:false}],
@@ -289,7 +289,8 @@ function load(){
       const hasB=id=>st.cfg.bonuses.some(x=>x.id===id);
       if(!d.cfg.birdieAdded&&!hasB('birdie')){st.cfg.bonuses=st.cfg.bonuses.concat([{id:'birdie',name:'バーディー',desc:'バーディー以上で自動加点（ボタン不要）',pts:5,auto:'birdie'}])}st.cfg.birdieAdded=true;
       if(!d.cfg.minusAdded){if(!hasB('gyakufun'))st.cfg.bonuses.push({id:'gyakufun',name:'逆噴',desc:'逆噴射',pts:-3});if(!hasB('maron'))st.cfg.bonuses.push({id:'maron',name:'マロン',desc:'オプション（使う時はチェック）',pts:-3,on:false})}st.cfg.minusAdded=true;
-      if(!d.cfg.nearAdded){const add=[{id:'near',name:'ニアピン',desc:'パー3でピンに一番近い人（1人だけ）',pts:3,one:true,par:3},{id:'dora',name:'ドラコン',desc:'パー4・5で一番飛んだ人（1人だけ）',pts:3,one:true,par:45}].filter(x=>!hasB(x.id));if(add.length){const i=st.cfg.bonuses.findIndex(x=>x.id==='sao');st.cfg.bonuses.splice(i>=0?i+1:st.cfg.bonuses.length,0,...add)}}st.cfg.nearAdded=true;
+      if(!d.cfg.nearAdded){const add=[{id:'near',name:'ニアピン',desc:'パー3でピンに一番近い人（1人だけ）',pts:3,one:true,par:3},{id:'dora',name:'ドラコン',desc:'ロング（パー5）で一番飛んだ人（1人だけ）',pts:3,one:true,par:5}].filter(x=>!hasB(x.id));if(add.length){const i=st.cfg.bonuses.findIndex(x=>x.id==='sao');st.cfg.bonuses.splice(i>=0?i+1:st.cfg.bonuses.length,0,...add)}}st.cfg.nearAdded=true;
+      {const dr=st.cfg.bonuses.find(x=>x.id==='dora');if(dr&&+dr.par===45){dr.par=5;dr.desc='ロング（パー5）で一番飛んだ人（1人だけ）'}}
       {const seen=new Set();st.cfg.bonuses=st.cfg.bonuses.filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id))}
       st.cfg.medals=Array.isArray(st.cfg.medals)?st.cfg.medals:defaults().medals;st.cfg.courses=Array.isArray(st.cfg.courses)?st.cfg.courses:[];
       st.cfg.bonuses.forEach(b=>{if(b.id==='maron'&&b.on===undefined){b.on=false;if(!b.desc)b.desc='オプション（使う時はチェック）'}});st.holes=Array.from({length:18},(_,k)=>{const o=d.holes[k]&&typeof d.holes[k]==='object'?d.holes[k]:{};const arr=(a,f)=>Array.from({length:5},(_,i)=>Array.isArray(a)&&a[i]!==undefined?a[i]:f());o.s=arr(o.s,()=>null);o.m=arr(o.m,()=>null);o.b=arr(o.b,()=>({})).map(x=>x&&typeof x==='object'?x:{});if(o.om==null&&o.s.some(x=>x!=null))o.om=+st.cfg.omDef||2;return o});st.cur=Math.min(17,Math.max(0,+d.cur||0));st.tab=d.tab||'play';
@@ -441,7 +442,7 @@ function olyRaw(h){
     return p*omOf(H);
   });
 }
-const bonPar=(b,par)=>!b.par||(b.par===3?par===3:par!==3);
+const bonPar=(b,par)=>!b.par||+b.par===par;
 const settle=raw=>{const s=raw.reduce((a,b)=>a+b,0);return raw.map(x=>x*raw.length-s)};
 function totals(){
   const n=C().n,z=()=>Array(n).fill(0),t={str:z(),raw:z(),set:z(),veg:z(),tot:z()};
