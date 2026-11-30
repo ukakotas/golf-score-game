@@ -154,6 +154,8 @@ h3.sub{font-size:14px;margin:16px 0 4px;font-weight:900}
 .lot{margin-top:12px}.lotbtn{width:100%;background:#ffd43b;color:#0b0f0d}
 .lotres .order{margin-top:10px;justify-content:center}.lotres .order span{font-size:17px;background:#fff;border:2px solid #0b0f0d}
 .lotres .shuffling span{opacity:.6}
+.bn.mini{min-height:34px;padding:2px 10px;font-size:13px;border-width:1.5px;border-radius:10px;box-shadow:0 2px 0 #0b0f0d;font-weight:700}
+.row:has(.bn.mini){gap:6px;margin-top:8px}
 .dlg{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
 .dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:360px;width:100%}
 .dlg p{margin:0 0 6px;font-weight:700}
@@ -321,8 +323,8 @@ function teamPanel(h){
     const so=soloOf(h);
     body=v.who3==='pick'?`<p class="note">${v.m3==='ghost'?'ゴーストと組む人':'1人側の人'}をタップ</p><div class="row">${names.map((n,i)=>`<button class="bn ${so===i?'on':''}" data-act="solo" data-p="${i}">${esc(n)}</button>`).join('')}</div>`:'';
   }else if(rot==='o1423'){
-    if(st.ordTap)body=`<p class="note">ティーショットを打つ順にタップ（${st.ordTap.length}/4）</p><div class="row">${names.map((n,i)=>`<button class="bn ${st.ordTap.includes(i)?'on':''}" data-act="ordTap" data-p="${i}">${st.ordTap.includes(i)?(st.ordTap.indexOf(i)+1)+'. ':''}${esc(n)}</button>`).join('')}<button class="bn" data-act="ordCancel">やめる</button></div>`;
-    else{const o=teeOrder(h);body=`${H.order?"<p class=\"note\">手で変えた打順です</p>":(h===SI()?"<p class=\"note\">打順（スタートホールはメンバーの並び順）</p>":"<p class=\"note\">打順（前のホールのスコアが良い順）</p>")}<div class="order">${o.map((i,k)=>`<span><b>${k+1}</b>${esc(names[i])}</span>`).join('')}</div><div class="row"><button class="bn" data-act="ordStart">打順を変更</button>${H.order?'<button class="bn" data-act="ordAuto">打順の変更を取り消す</button>':''}</div>`}
+    if(st.ordTap)body=`<p class="note">ティーショットを打つ順にタップ（${st.ordTap.length}/4）</p><div class="row">${names.map((n,i)=>`<button class="bn ${st.ordTap.includes(i)?'on':''}" data-act="ordTap" data-p="${i}">${st.ordTap.includes(i)?(st.ordTap.indexOf(i)+1)+'. ':''}${esc(n)}</button>`).join('')}<button class="bn mini" data-act="ordCancel">やめる</button></div>`;
+    else{const o=teeOrder(h);body=`${H.order?"<p class=\"note\">手で変えた打順です</p>":(h===SI()?"<p class=\"note\">打順（スタートホールはメンバーの並び順）</p>":"<p class=\"note\">打順（前のホールのスコアが良い順）</p>")}<div class="order">${o.map((i,k)=>`<span><b>${k+1}</b>${esc(names[i])}</span>`).join('')}</div><div class="row"><button class="bn mini" data-act="ordStart">打順を変更</button>${H.order?'<button class="bn mini" data-act="ordAuto">元の打順に戻す</button>':''}</div>`}
   }else if(rot==='lr'||rot==='mid'){
     const pk=H.pick||[];
     body=`<p class="note">${rot==='lr'?'左側':'真ん中'}の2人をタップ</p><div class="row">${names.map((n,i)=>`<button class="bn ${pk.includes(i)?'on':''}" data-act="pick" data-p="${i}">${esc(n)}</button>`).join('')}</div>`;
@@ -339,7 +341,7 @@ function teamPanel(h){
       tedit=`<div class="tedit"><p class="note" style="margin:0 0 8px">${h+1}番からのペアをタップ</p>
         <div class="opts">${[1,2,3].map(x=>{const t=PAIRS[x-1];const on=JSON.stringify(t)===curKey&&H.rotFrom;return `<button class="opt ${on?'on':''}" data-act="hpart" data-v="${x}"><b>${t[0].map(i=>esc(names[i])).join('・')}　vs　${t[1].map(i=>esc(names[i])).join('・')}</b></button>`}).join('')}</div>
         <div class="row">${H.rotFrom?'<button class="bn" data-act="trevert">元に戻す</button>':''}<button class="bn" data-act="tedone">やめる</button></div></div>`;
-    }else tedit=`<div class="row"><button class="bn" data-act="tedit">ペアを変える</button>${H.rotFrom?`<span class="note cbadge" style="align-self:center">${h+1}番からペア変更</span>`:''}</div>`;
+    }else tedit=`<div class="row"><button class="bn mini" data-act="tedit">ペアを変える</button>${H.rotFrom?`<span class="note cbadge" style="align-self:center">${h+1}番からペア変更</span>`:''}</div>`;
   }
   const chg='';
   return `<div class="panel"><h2>ラスベガス（${C().n===3?(v.m3==='ghost'?'3人・ゴースト':'3人・1人対2人')+(v.who3==='pick'?'':'・毎ホール交代'):'チーム：'+lab[1]}）${chg}</h2>${head}${body}${show}${tedit}${live}</div>`;
