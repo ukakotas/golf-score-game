@@ -121,7 +121,7 @@ function render(){
     <button class="start" data-act="new" ${any?'':'disabled style="opacity:.4"'}><svg viewBox="0 0 26 26"><path d="M7 4l15 9-15 9z" fill="#0b0f0d"/></svg>スタート</button>
     ${ip?'<a class="cont" href="score.html">つづきから ›</a>':''}
   </section>
-  <a class="sub" href="oly.html">${ICON.sum}<span><b>集計だけ</b><small>スコアはモニターで入れる日に。<br>オリの点数だけ数える</small></span><i>›</i></a>
+  <a class="sub" href="oly.html">${ICON.sum}<span><b>オリンピック集計のみ</b></span><i>›</i></a>
 `;
   document.getElementById('layer').innerHTML=dlg?`<div class="dlg"><div><p>前のラウンドのスコアを消して、新しく始めますか？</p><p style="font-weight:500;font-size:14px;color:#3f4a45">メンバーとルールの設定は残ります。</p>
     <div class="row"><button class="start" data-act="no" style="background:#fff">やめる</button><a class="start" href="${url(true)}">始める</a></div></div></div>`:'';
