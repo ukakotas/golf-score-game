@@ -515,7 +515,7 @@ function renderPlay(){
       <button class="btn" data-act="half2same" style="width:100%;margin-top:12px">前半と同じで続ける</button>
       <div class="row"><button class="bn" data-act="half2edit">変更する</button></div></div>`;
   }
-  const halfEdit=needCard?`<button class="bn" data-act="halfedit" style="margin-top:10px">${isStart?'‹ ラウンドの設定に戻る':'‹ 後半の設定に戻る'}</button>`:'';
+  const halfEdit=needCard?`<button class="bn mini" data-act="halfedit" style="margin-top:8px">${isStart?'‹ ラウンドの設定に戻る':'‹ 後半の設定に戻る'}</button>`:'';
   const omStep=`<div class="par omstep ${omOf(H)!==(+c.omDef||1)?'up':''}"><button data-act="omd" data-v="-1" aria-label="倍率を下げる">−</button><label>×<input type="number" inputmode="numeric" min="1" max="99" data-om="1" value="${omOf(H)}" aria-label="オリ倍率"></label><button data-act="omd" data-v="1" aria-label="倍率を上げる">＋</button></div>`;
   const hsetUI=setOk?''
     :`<div class="panel hset"><h2>${h+1}番ホールの設定</h2>${carryMul(h)>1?`<p class="cline">前のホールから持ち越し中：このホールのラスは×${carryMul(h)}</p>`:''}
