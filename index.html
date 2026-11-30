@@ -190,6 +190,34 @@ nav button.on{border-color:var(--pop);color:#fff}
 .opt{border:2px solid #0b0f0d}.opt.on{background:#fff6cc;border-color:#0b0f0d}
 input[type=checkbox]{accent-color:#00a04a}
 :focus-visible{outline-color:#ffd43b}
+
+/* ==== 強弱の整理：控えめにする所 ==== */
+.hset.done{padding:6px 6px 6px 14px;border-width:1.5px;box-shadow:none;font-size:15px;font-weight:800;min-height:0}
+.hset.done .bn{min-height:34px;padding:2px 10px;font-size:13px;border-width:1.5px;box-shadow:0 2px 0 #0b0f0d;font-weight:700}
+.panel.ras{border-width:1.5px;box-shadow:none;padding:12px 14px}
+.panel.ras h2{font-size:13px;color:var(--mute);margin:0 0 6px;font-weight:700}
+.panel.ras .tm{font-size:13px;margin-top:4px;line-height:1.8}
+.panel.ras .tm .tag{font-size:11px;padding:1px 6px}
+.panel.ras .order span{font-size:13px;padding:3px 8px}
+.panel.ras .note{font-size:12px}
+.live{border-top:0;padding-top:4px;margin-top:6px}
+.live b{font-size:30px}.live .lr{font-size:18px}
+.flip{font-style:normal;font-size:11px;color:var(--minus);font-weight:800;margin-left:3px}
+.pts{font-size:12px}
+.pc .tag{font-size:11px;padding:1px 7px}
+.scur{font-size:13px}
+.hset .note{font-size:12px}
+.chips button{width:36px;height:36px;font-size:13px}
+.hpar{font-size:15px}
+.tail{display:flex;justify-content:center;margin:14px 0 4px}
+.btns .btn{min-height:56px;font-size:18px}
+
+.chg{font:inherit;font-size:12px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:6px 4px;margin-left:2px;min-height:32px}
+.md,.bn{border-width:1.5px;box-shadow:none;min-height:42px}
+.bn.on,.md.on{box-shadow:none}
+.pc{border-width:1.5px;box-shadow:0 2px 0 #0b0f0d}
+.holebar{box-shadow:0 2px 0 #0b0f0d;border-width:1.5px}
+.sb{box-shadow:0 2px 0 #0b0f0d}
 </style>
 </head>
 <body>
@@ -333,7 +361,7 @@ function teamPanel(h){
   const show=tm?`<div class="tm"><span class="tag">チームA</span> ${bn(tm[0])}　<span class="tag tB">チームB</span> ${bn(tm[1])}</div>`:'';
   const vr=vegasHole(h),pd=vegasAll().pend[h]||0;
   const carryNote=!vr&&pd&&C().vegas.tie!=='none'?`<p class="note neg">前のホールから持ち越し中（このホールは×${C().vegas.tie==='double'?2**pd:1+pd}）</p>`:'';
-  const live=!tm?'<p class="note">↑ チームを決めてください。</p>':vr?`<div class="live"><span>A <b>${vr.info[0].num}</b></span><span>B <b>${vr.info[1].num}</b></span><span class="lr">${resTxt(vr)}</span></div>${c10UI(h)}`:`${carryNote}<p class="note">下で${C().n}人の打数を入れると、ここに自動で計算結果が出ます。</p>`;
+  const live=!tm?'<p class="note">↑ チームを決めてください。</p>':vr?`<div class="live"><span>A <b>${vr.info[0].num}</b>${vr.info[0].flipped?'<i class="flip">返し</i>':''}</span><span>B <b>${vr.info[1].num}</b>${vr.info[1].flipped?'<i class="flip">返し</i>':''}</span><span class="lr">${resTxt(vr)}</span></div>${c10UI(h)}`:`${carryNote}<p class="note">打数を入れると、ここに結果が出ます。</p>`;
   let tedit='';
   if(C().n===4&&!kept){
     if(st.teamEdit===h){
@@ -344,7 +372,7 @@ function teamPanel(h){
     }else tedit=`<div class="row"><button class="bn mini" data-act="tedit">ペアを変える</button>${H.rotFrom?`<span class="note cbadge" style="align-self:center">${h+1}番からペア変更</span>`:''}</div>`;
   }
   const chg='';
-  return `<div class="panel"><h2>ラスベガス（${C().n===3?(v.m3==='ghost'?'3人・ゴースト':'3人・1人対2人')+(v.who3==='pick'?'':'・毎ホール交代'):'チーム：'+lab[1]}）${chg}</h2>${head}${body}${show}${tedit}${live}</div>`;
+  return `<div class="panel ras"><h2>ラスベガス（${C().n===3?(v.m3==='ghost'?'3人・ゴースト':'3人・1人対2人')+(v.who3==='pick'?'':'・毎ホール交代'):'チーム：'+lab[1]}）${chg}</h2>${head}${body}${show}${tedit}${live}</div>`;
 }
 const c10UI=h=>{const L=lastOfFirst(),F=S2();if(h!==L||C().vegas.tie==='none'||!rasAt(F))return '';const r=vegasHole(L);if(!r||r.win>=0)return '';const c=st.holes[L].c10||'yes';return `<p class="note" style="margin-top:8px">${L+1}番が引き分け：持ち越しをどうしますか？</p><div class="seg"><button class="${c==='yes'?'on':''}" data-act="c10" data-v="yes">${F+1}番へ持ち越す</button><button class="${c==='no'?'on':''}" data-act="c10" data-v="no">${L+1}番で終わり</button></div>`};
 const carryMul=h=>{if(!vegasOn()||!rasAt(h)||C().vegas.tie==='none')return 1;const pd=vegasAll().pend[h]||0;if(!pd)return 1;if(!vegasHole(h)&&!(prevH(h)!=null&&isTieCarry(prevH(h))))return 1;return C().vegas.tie==='double'?2**pd:1+pd};
@@ -434,15 +462,6 @@ function renderPlay(){
   }).join('');
   let vp='';
   if(c.vegas.on&&c.n<3)vp=`<div class="panel"><h2>ラスベガス</h2><p class="note">ラスベガスは3人か4人のときに計算します。</p></div>`;
-  else if(vegasOn()&&rasAt(h)){
-    const v=vegasHole(h);
-    if(!v)vp=`<div class="panel"><h2>ラスベガス</h2><p class="note">${teams(h)?c.n+'人全員の打数を入れると計算します。':'チームを選ぶと計算します。'}</p></div>`;
-    else{
-      const box=(o,k)=>`<div class="vt ${k?'tB':''} ${v.win===k?'win':''}"><div class="who">${o.tm.map(i=>esc(P()[i])).join('・')}${o.tm.length===1?(c.vegas.m3==='ghost'?'・ゴースト':'（1人）'):''}</div><div class="num">${o.num}</div>${o.flipped?'<div class="fl">バーディーでひっくり返し</div>':o.birdie?'<div class="fl" style="color:var(--plus)">バーディー</div>':''}</div>`;
-      vp=`<div class="panel"><h2>ラスベガス</h2><div class="vg">${box(v.info[0],0)}<span class="vs">vs</span>${box(v.info[1],1)}</div>
-      <div class="res">${resTxt(v)}</div>${c.n===3?'<p class="note" style="text-align:center">1人側は2人分（2倍）でやり取りします。</p>':''}</div>`;
-    }
-  }
   const setOk=H.ok===true||(H.ok!==false&&P().some((_,i)=>H.s[i]!=null));
   const isStart=h===SI(),isSecond=h===S2(),isHalf=isStart||isSecond;
   const hasGameChoice=isHalf&&c.olyOn&&rasEnabled(),hasTeamChoice=isHalf&&rasAt(h)&&c.n===4;
@@ -487,17 +506,18 @@ function renderPlay(){
   }
   const halfEdit=needCard?`<button class="bn" data-act="halfedit" style="margin-top:10px">${isStart?'ラウンドの設定を変える':'後半の設定を変える'}</button>`:'';
   const omStep=`<div class="par omstep ${omOf(H)!==(+c.omDef||1)?'up':''}"><button data-act="omd" data-v="-1" aria-label="倍率を下げる">−</button><label>×<input type="number" inputmode="numeric" min="1" max="99" data-om="1" value="${omOf(H)}" aria-label="オリ倍率"></label><button data-act="omd" data-v="1" aria-label="倍率を上げる">＋</button></div>`;
-  const hsetUI=setOk?`<div class="hset done ${carryMul(h)>1?'cdone':''}"><span>Par ${par}${olyAt(h)?` ・ オリ×${omOf(H)}`:''}${carryMul(h)>1?` ・ <em class="cbadge">ラス×${carryMul(h)}</em>`:''}</span><button class="bn" data-act="hedit">パー・倍率を変える</button></div>`
+  const hsetUI=setOk?''
     :`<div class="panel hset"><h2>${h+1}番ホールの設定</h2>${carryMul(h)>1?`<p class="cline">前のホールから持ち越し中：このホールのラスは×${carryMul(h)}</p>`:''}
       <div class="f"><span>パー</span><div class="seg parseg">${[3,4,5].map(x=>`<button class="${par===x?'on':''}" data-act="parset" data-v="${x}">${x}</button>`).join('')}</div></div>
       ${olyAt(h)?`<div class="f"><span>オリ倍率</span>${omStep}</div>`:''}
       <button class="btn" data-act="hok" style="width:100%;margin-top:12px">決定して入力へ</button>
       <p class="note">パー${olyAt(h)?'とオリ倍率':''}を決めると、打数などを入力できます。</p>${halfEdit}</div>`;
   return `<div class="holebar"><button class="nav" data-act="go" data-v="${prevH(h)??-1}" ${prevH(h)==null?'disabled':''} aria-label="前のホール">‹</button>
-    <div class="hn"><b>${h+1}<small>H</small></b><span class="hpar">Par ${par}${olyAt(h)?` ・ オリ×${omOf(H)}`:''}${carryMul(h)>1?`<br><em class="cbadge">ラス持ち越し×${carryMul(h)}</em>`:''}</span></div>
+    <div class="hn"><b>${h+1}<small>H</small></b><span class="hpar">Par ${par}${olyAt(h)?` ・ オリ×${omOf(H)}`:''}${setOk&&halfOk?` <button class="chg" data-act="hedit">変更</button>`:''}${carryMul(h)>1?`<br><em class="cbadge">ラス持ち越し×${carryMul(h)}</em>`:''}</span></div>
     <button class="nav" data-act="go" data-v="${nextH(h)??-1}" ${nextH(h)==null?'disabled':''} aria-label="次のホール">›</button></div>
     ${c.course?`<p class="note" style="margin:8px 4px 0">ゴルフ場：${esc(c.course)}</p>`:''}<div class="chips">${chips}</div>${!halfOk?halfUI:hsetUI+(setOk?teamPanel(h)+cards+vp:'')}
-    <div class="btns"><button class="btn sub" data-act="clearHole">このホールをクリア</button>${nextH(h)!=null?`<button class="btn" data-act="go" data-v="${nextH(h)}" style="flex:1">次のホールへ</button>`:`<button class="btn" data-act="tab" data-v="sum" style="flex:1">集計を見る</button>`}</div>`;
+    <div class="btns">${nextH(h)!=null?`<button class="btn" data-act="go" data-v="${nextH(h)}" style="flex:1">次のホールへ（${nextH(h)+1}番）</button>`:`<button class="btn" data-act="tab" data-v="sum" style="flex:1">集計を見る</button>`}</div>
+    <div class="tail"><button class="bn mini" data-act="clearHole">このホールをクリア</button></div>`;
 }
 
 function renderSum(){
