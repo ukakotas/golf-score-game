@@ -1,6 +1,6 @@
 // オフラインでも開けるようにするためのキャッシュ
-const CACHE = 'golf-score-v19';
-const FILES = ['./', './index.html', './oly.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
+const CACHE = 'golf-score-v20';
+const FILES = ['./', './index.html', './score.html', './oly.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

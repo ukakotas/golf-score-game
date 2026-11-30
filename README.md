@@ -13,7 +13,9 @@
 - 前半・後半でやるゲームを選択、ゴルフ場ごとのパー登録、集計とコピー
 
 ## ファイル
-- `index.html` … アプリ本体（1ファイル）
+- `index.html` … 最初の画面（メニュー）
+- `score.html` … スコアを入れて遊ぶアプリ本体
+- `oly.html` … オリンピックの集計だけ
 - `manifest.webmanifest`, `sw.js`, `icons/` … ホーム画面追加・オフライン用
 
 ## 自社のVPSに置く（さくらのVPS など。Ubuntu + nginx）
