@@ -12,7 +12,7 @@ $data = is_file($file) ? json_decode(file_get_contents($file), true) : array();
 if (!is_array($data)) { $data = array(); }
 krsort($data);
 $tot = array('view' => 0, 'start' => 0, 'cont' => 0, 'oly' => 0);
-foreach ($data as $d) { foreach ($tot as $k => $v) { $tot[$k] += isset($d[$k]) ? $d[$k] : 0; } }
+foreach ($data as $d) { foreach ($tot as $kk => $v) { $tot[$kk] += isset($d[$kk]) ? $d[$kk] : 0; } }
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 ?><!DOCTYPE html>
