@@ -256,10 +256,12 @@ const defaults=()=>({
   bonuses:[
     {id:'sand',name:'砂',desc:'バンカーから一発でカップイン',pts:3},
     {id:'sao',name:'竿',desc:'「竿」と宣言して入れた',pts:3},
+    {id:'near',name:'ニアピン',desc:'パー3でピンに一番近い人（1人だけ）',pts:3,one:true,par:3},
+    {id:'dora',name:'ドラコン',desc:'パー4・5で一番飛んだ人（1人だけ）',pts:3,one:true,par:45},
     {id:'birdie',name:'バーディー',desc:'バーディー以上で自動加点（ボタン不要）',pts:5,auto:'birdie'},
     {id:'gyakufun',name:'逆噴',desc:'逆噴射',pts:-3},
     {id:'maron',name:'マロン',desc:'オプション（使う時はチェック）',pts:-3,on:false}],
-  birdieAdded:true,minusAdded:true,
+  birdieAdded:true,minusAdded:true,nearAdded:true,
   vegas:{on:true,flip:true,eagle2:false,cap9:false,rot:'fixed',partner:1,rotIn:'fixed',partnerIn:1,tie:'add',round:5,roundSet:true,carryHalf:true,keepPair:true,m3:'solo',ghost:1,who3:'rot'},
   mult:{oly:100,veg:50},yenRate:true,omDef:2,gamesOut:'both',gamesIn:'both',start:1,
   pars:DEF_PARS.slice(),
@@ -287,6 +289,7 @@ function load(){
       const hasB=id=>st.cfg.bonuses.some(x=>x.id===id);
       if(!d.cfg.birdieAdded&&!hasB('birdie')){st.cfg.bonuses=st.cfg.bonuses.concat([{id:'birdie',name:'バーディー',desc:'バーディー以上で自動加点（ボタン不要）',pts:5,auto:'birdie'}])}st.cfg.birdieAdded=true;
       if(!d.cfg.minusAdded){if(!hasB('gyakufun'))st.cfg.bonuses.push({id:'gyakufun',name:'逆噴',desc:'逆噴射',pts:-3});if(!hasB('maron'))st.cfg.bonuses.push({id:'maron',name:'マロン',desc:'オプション（使う時はチェック）',pts:-3,on:false})}st.cfg.minusAdded=true;
+      if(!d.cfg.nearAdded){const add=[{id:'near',name:'ニアピン',desc:'パー3でピンに一番近い人（1人だけ）',pts:3,one:true,par:3},{id:'dora',name:'ドラコン',desc:'パー4・5で一番飛んだ人（1人だけ）',pts:3,one:true,par:45}].filter(x=>!hasB(x.id));if(add.length){const i=st.cfg.bonuses.findIndex(x=>x.id==='sao');st.cfg.bonuses.splice(i>=0?i+1:st.cfg.bonuses.length,0,...add)}}st.cfg.nearAdded=true;
       {const seen=new Set();st.cfg.bonuses=st.cfg.bonuses.filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id))}
       st.cfg.medals=Array.isArray(st.cfg.medals)?st.cfg.medals:defaults().medals;st.cfg.courses=Array.isArray(st.cfg.courses)?st.cfg.courses:[];
       st.cfg.bonuses.forEach(b=>{if(b.id==='maron'&&b.on===undefined){b.on=false;if(!b.desc)b.desc='オプション（使う時はチェック）'}});st.holes=Array.from({length:18},(_,k)=>{const o=d.holes[k]&&typeof d.holes[k]==='object'?d.holes[k]:{};const arr=(a,f)=>Array.from({length:5},(_,i)=>Array.isArray(a)&&a[i]!==undefined?a[i]:f());o.s=arr(o.s,()=>null);o.m=arr(o.m,()=>null);o.b=arr(o.b,()=>({})).map(x=>x&&typeof x==='object'?x:{});if(o.om==null&&o.s.some(x=>x!=null))o.om=+st.cfg.omDef||2;return o});st.cur=Math.min(17,Math.max(0,+d.cur||0));st.tab=d.tab||'play';
@@ -434,10 +437,11 @@ function olyRaw(h){
     if(!olyAt(h))return 0;
     let p=0;const m=c.medals.find(x=>x.on&&x.id===H.m[i]);
     if(m)p+=+m.pts||0;
-    c.bonuses.forEach(b=>{if(b.on===false)return;if(b.auto==='birdie'){if(H.s[i]!=null&&H.s[i]<=c.pars[h]-1)p+=+b.pts||0}else if(H.b[i]&&H.b[i][b.id])p+=(+b.pts||0)*H.b[i][b.id]});
+    c.bonuses.forEach(b=>{if(b.on===false||!bonPar(b,c.pars[h]))return;if(b.auto==='birdie'){if(H.s[i]!=null&&H.s[i]<=c.pars[h]-1)p+=+b.pts||0}else if(H.b[i]&&H.b[i][b.id])p+=(+b.pts||0)*H.b[i][b.id]});
     return p*omOf(H);
   });
 }
+const bonPar=(b,par)=>!b.par||(b.par===3?par===3:par!==3);
 const settle=raw=>{const s=raw.reduce((a,b)=>a+b,0);return raw.map(x=>x*raw.length-s)};
 function totals(){
   const n=C().n,z=()=>Array(n).fill(0),t={str:z(),raw:z(),set:z(),veg:z(),tot:z()};
@@ -461,7 +465,7 @@ function renderPlay(){
     const cls=d==null?'empty':d<=-2?'rel-e':d===-1?'rel-b':d===0?'rel-p':'';
     const oh=olyAt(h);
     const medals=oh?c.medals.filter(m=>m.on).map(m=>`<button class="md md-${esc(m.id)} ${m.id.startsWith('c')?'custom':''} ${H.m[i]===m.id?'on':''}" data-act="medal" data-p="${i}" data-v="${esc(m.id)}">${esc(m.name==='ダイヤモンド'?'ダイヤ':m.name)}<small>${m.pts}</small></button>`).join(''):'';
-    const bons=oh?c.bonuses.filter(b=>b.on!==false).map(b=>b.auto==='birdie'?`<span class="bn auto ${s!=null&&s<=par-1?'on':''}" title="打数で自動">${esc(b.name)}<small>${sgt(+b.pts)} 自動</small></span>`:`<button class="bn ${H.b[i][b.id]?'on':''} ${+b.pts<0?'neg-b':''}" data-act="bon" data-p="${i}" data-v="${esc(b.id)}">${esc(b.name)}<small>${sgt(+b.pts)}</small></button>`).join(''):'';
+    const bons=oh?c.bonuses.filter(b=>b.on!==false&&bonPar(b,par)).map(b=>b.auto==='birdie'?`<span class="bn auto ${s!=null&&s<=par-1?'on':''}" title="打数で自動">${esc(b.name)}<small>${sgt(+b.pts)} 自動</small></span>`:`<button class="bn ${H.b[i][b.id]?'on':''} ${+b.pts<0?'neg-b':''}" data-act="bon" data-p="${i}" data-v="${esc(b.id)}">${esc(b.name)}<small>${sgt(+b.pts)}</small></button>`).join(''):'';
     return `<section class="pc"><div class="r1"><span class="nm">${esc(nm)}</span>${teamOf(i)}
       <span class="scur ${cls}">${s==null?'打数を選んでください':`<b>${s}</b>打 ${relName(d)}`}</span></div>
       <div class="sbtns">${Array.from({length:7},(_,k)=>par-2+k).filter(x=>x>=1).map(x=>`<button class="sb ${s===x?'on':''} ${x<par?'u':''}" data-act="sval" data-p="${i}" data-v="${x}">${x}<small>${SHORT[x-par]}</small></button>`).join('')}<button class="sb ${s!=null&&s>par+4?'on':''}" data-act="sp" data-p="${i}" aria-label="もっと多い打数">${s!=null&&s>par+4?s:'＋'}<small>${s!=null&&s>par+4?'+'+(s-par):'それ以上'}</small></button></div>
@@ -647,7 +651,7 @@ document.addEventListener('click',e=>{
     case 'sm':H.s[p]=H.s[p]==null?par-1:Math.max(1,H.s[p]-1);break;
     case 'sp':H.s[p]=(H.s[p]==null||H.s[p]<par+5)?par+5:Math.min(20,H.s[p]+1);break;
     case 'medal':{const m=c.medals.find(x=>x.id===v);if(H.m[p]===v)H.m[p]=null;else{if(m&&!m.multi)H.m.forEach((x,j)=>{if(x===v)H.m[j]=null});H.m[p]=v}break}
-    case 'bon':H.b[p][v]=H.b[p][v]?0:1;break;
+    case 'bon':{const on=H.b[p][v]?0:1,b=c.bonuses.find(x=>x.id===v);if(on&&b&&b.one)H.b.forEach(x=>{if(x)x[v]=0});H.b[p][v]=on;break}
     case 'c10':st.holes[lastOfFirst()].c10=v;break;
     case 'saveCourse':{const nm=(document.getElementById('cname').value||'').trim();if(!nm){toast('名前を入れてください');return}
       c.courses=c.courses||[];const ex=c.courses.find(x=>x.name===nm);if(ex)ex.pars=c.pars.slice();else c.courses.push({name:nm,pars:c.pars.slice()});c.course=nm;toast(ex?'上書きしました':'保存しました');break}
