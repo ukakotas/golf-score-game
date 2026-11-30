@@ -543,10 +543,10 @@ function renderPlay(){
       <p class="note" style="margin:14px 0 6px">スタートホール</p>
       <div class="seg">${[1,10].map(x=>`<button class="${(SI()===0?1:10)===x?'on':''}" data-act="startset" data-v="${x}">${x}番から</button>`).join('')}</div>
       ${gameUI}
-      ${(c.olyOn||rasEnabled()||hmOn())?`<div class="ptsm"><p class="note" style="margin:10px 0 0">ポイント</p>
+      ${(c.olyOn||rasEnabled()||hmOn())?`<div class="row"><button class="bn mini" data-act="pttog">${st.ptOpen?'▲':'▼'} ポイント（${[c.olyOn?'オリ'+c.mult.oly+'P':'',rasEnabled()?'ラス'+c.mult.veg+'P':'',hmOn()?'マッチ'+c.hm.pts+'P':''].filter(Boolean).join('・')}）</button></div>${st.ptOpen?`<div class="ptsm tedit" style="padding:8px 12px">
       ${c.olyOn?`<div class="f"><span>オリ 1点</span><div class="par"><button data-act="rate" data-k="mult.oly" data-v="-50" aria-label="50下げる">−</button><span>${c.mult.oly}P</span><button data-act="rate" data-k="mult.oly" data-v="50" aria-label="50上げる">＋</button></div></div>`:''}
       ${rasEnabled()?`<div class="f"><span>ラス 1点</span><div class="par"><button data-act="rate" data-k="mult.veg" data-v="-50" aria-label="50下げる">−</button><span>${c.mult.veg}P</span><button data-act="rate" data-k="mult.veg" data-v="50" aria-label="50上げる">＋</button></div></div>`:''}
-      ${hmOn()?`<div class="f"><span>ホールマッチ 1ホール</span><div class="par"><button data-act="hmpts" data-v="-100" aria-label="100下げる">−</button><span>${c.hm.pts}P</span><button data-act="hmpts" data-v="100" aria-label="100上げる">＋</button></div></div>`:''}</div>`:''}
+      ${hmOn()?`<div class="f"><span>ホールマッチ 1ホール</span><div class="par"><button data-act="hmpts" data-v="-100" aria-label="100下げる">−</button><span>${c.hm.pts}P</span><button data-act="hmpts" data-v="100" aria-label="100上げる">＋</button></div></div>`:''}</div>`:''}`:''}
       ${c.olyOn?regUI:''}
       ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">チームの決め方（ラス・ホールマッチ共通）</p>${modeUI(sfxOf(h),true,!H.rotChosen)}${lotUI}${H.rotChosen&&rotOf(h)==='o1423'&&!(H.lot&&H.lot.kind==='order')?orderPick:''}`:''}
       ${unchosen?`<p class="note neg" style="margin-top:12px">チームの決め方を選んでください。</p>`:''}
@@ -729,6 +729,7 @@ document.addEventListener('click',e=>{
       if(on)c.play[hi][v]=false;else{if(!gGet(v)){gSet(v,true);c.play[o][v]=false}c.play[hi][v]=true;const x=v==='ras'?'hm':v==='hm'?'ras':null;if(x)c.play[hi][x]=false}
       c.gamesOut='both';c.gamesIn='both';break}
     case 'hmxd':H.hmx=Math.min(10,Math.max(1,hmxOf(st.cur)+ +v));break;
+    case 'pttog':st.ptOpen=!st.ptOpen;break;
     case 'regtog':st.regOpen=!st.regOpen;break;
     case 'regon':{const b=c.bonuses[+v];if(b)b.on=b.on===false;break}
     case 'hmpts':c.hm.pts=Math.max(100,(+c.hm.pts||0)+ +v);break;
