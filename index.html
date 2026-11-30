@@ -214,6 +214,7 @@ input[type=checkbox]{accent-color:#00a04a}
 
 .lot{margin-top:10px}
 .btn.lotbtn{width:auto;min-height:38px;padding:0 14px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;border-width:1.5px;border-radius:12px;box-shadow:none}
+.back{display:inline-block;margin-top:6px;padding:6px 2px;min-height:32px;font-size:12px;font-weight:700;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .mem{display:grid;gap:6px}
 .mem label{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:center}
 .mem b{width:32px;height:32px;border-radius:50%;background:#0b0f0d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
@@ -515,7 +516,7 @@ function renderPlay(){
       <button class="btn" data-act="half2same" style="width:100%;margin-top:12px">前半と同じで続ける</button>
       <div class="row"><button class="bn" data-act="half2edit">変更する</button></div></div>`;
   }
-  const halfEdit=needCard?`<button class="bn mini" data-act="halfedit" style="margin-top:8px">${isStart?'‹ ラウンドの設定に戻る':'‹ 後半の設定に戻る'}</button>`:'';
+  const halfEdit=needCard?`<button class="back" data-act="halfedit">${isStart?'‹ ラウンドの設定に戻る':'‹ 後半の設定に戻る'}</button>`:'';
   const omStep=`<div class="par omstep ${omOf(H)!==(+c.omDef||1)?'up':''}"><button data-act="omd" data-v="-1" aria-label="倍率を下げる">−</button><label>×<input type="number" inputmode="numeric" min="1" max="99" data-om="1" value="${omOf(H)}" aria-label="オリ倍率"></label><button data-act="omd" data-v="1" aria-label="倍率を上げる">＋</button></div>`;
   const hsetUI=setOk?''
     :`<div class="panel hset"><h2>${h+1}番ホールの設定</h2>${carryMul(h)>1?`<p class="cline">前のホールから持ち越し中：このホールのラスは×${carryMul(h)}</p>`:''}
