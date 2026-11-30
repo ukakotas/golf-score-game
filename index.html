@@ -125,7 +125,7 @@ function render(){
     <div class="tiles">${G.map(([k,l,d])=>`<button class="tile ${sel[k]?'on':''}" data-g="${k}" aria-pressed="${sel[k]}"><span class="ck">✓</span>${ICON[k]}<b>${l}</b><small>${d}</small></button>`).join('')}</div>
     <p class="rule">ラスとホールマッチはどちらか一方</p>
     <button class="start" data-act="new" ${any?'':'disabled style="opacity:.4"'}><svg viewBox="0 0 26 26"><path d="M7 4l15 9-15 9z" fill="#0b0f0d"/></svg>スタート</button>
-    ${ip?'<a class="cont" href="score.html" onclick="try{fetch('count.php?e=cont&u='+(localStorage.getItem('nigiri.uid')||''),{keepalive:true}).catch(()=>{})}catch(e){}">つづきから ›</a>':''}
+    ${ip?'<a class="cont" href="score.html" data-cont="1">つづきから ›</a>':''}
   </section>
   <a class="sub" href="oly.html">${ICON.sum}<span><b>オリンピック集計のみ</b></span><i>›</i></a>
 `;
@@ -136,6 +136,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-g]');
   if(g){const k=g.dataset.g;sel[k]=!sel[k];if(sel[k]&&k==='ras')sel.hm=false;if(sel[k]&&k==='hm')sel.ras=false;saveSel();render();return}
   const x=e.target.closest('[data-x]');if(x){sel[x.dataset.x]=!sel[x.dataset.x];saveSel();render();return}
+  if(e.target.closest('[data-cont]')){try{fetch('count.php?e=cont&u='+(localStorage.getItem('nigiri.uid')||''),{keepalive:true}).catch(()=>{})}catch(x){}}
   const a=e.target.closest('[data-act]');if(!a)return;
   if(a.dataset.act==='new'){if(inProgress()){dlg=true;render()}else location.href=url(true)}
   if(a.dataset.act==='no'){dlg=false;render()}
