@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14213d">
+<meta name="theme-color" content="#00a04a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ゴルフ スコアゲーム</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="スコアゲーム">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 手早く、迷わない。ラウンド中に片手で入力できるスコアカード
    IDEA: 紙のスコアカード＋グリーン上のメダル
@@ -152,26 +152,34 @@ h3.sub{font-size:14px;margin:16px 0 4px;font-weight:900}
 .toast{white-space:nowrap;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:30}
 @media (prefers-reduced-motion:no-preference){.md,.bn,.chips button{transition:background .15s,border-color .15s}}
 
-/* ==== 見た目：C クラブハウス（紺×金） ==== */
-:root{--bg:#f3f2ee;--card:#ffffff;--ink:#14213d;--mute:#6b7184;--line:#e1ddd2;--green:#14213d;--soft:#eef0f5;--plus:#1f7a4d;--minus:#b42318;--gold:#c9a227}
-body{font-family:"Noto Sans JP",system-ui,sans-serif}
-header{background:#14213d}header h1{font-weight:700;letter-spacing:.2em;font-size:15px}
-nav button.on{border-color:var(--gold);color:#fff}
-.holebar,.pc,.panel{border:0;border-radius:18px;box-shadow:0 2px 14px #14213d14}
-.hset.done,.omrow{border-color:#e1ddd2;box-shadow:0 2px 14px #14213d0d}
-.panel.hset{border:2px solid var(--gold)}
-.hn b{font-family:"Cormorant Garamond",serif;font-size:46px;font-weight:600}
-.chips button{border-color:#d8d3c4}.chips button.done{background:var(--soft);border-color:#14213d}
-.chips button.cur{background:#14213d;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);color:#fff}
-.sb{border:1px solid #d8d3c4;border-radius:12px}.sb.on{background:#14213d;border-color:#14213d}.sb.u.on{background:#b42318;border-color:#b42318}
-.md,.bn{border:1px solid #d8d3c4}.bn.on{background:#14213d;border-color:#14213d}.bn.neg-b.on{background:#b42318;border-color:#b42318}
-.btn{background:#14213d;border-radius:12px}.btn.sub{background:var(--soft);color:var(--ink)}.btn.danger{background:#b42318}
-.tag{background:var(--soft);color:#14213d}.tag.tB{background:#f7efd9}
-.vt{background:var(--soft)}.vt.tB{background:#f7efd9}.vt.win{outline:2px solid var(--gold)}
-.res{color:#14213d}
-.opt.on{border-color:#14213d;background:var(--soft)}
-input[type=checkbox]{accent-color:#14213d}
-:focus-visible{outline-color:var(--gold)}
+/* ==== 見た目：B ブライト（屋外でも見やすい） ==== */
+:root{--bg:#f2f7f4;--card:#ffffff;--ink:#0b0f0d;--mute:#4a5550;--line:#cfdcd5;--green:#00a04a;--soft:#e3f5ea;--plus:#00843d;--minus:#e02424;--pop:#ffd43b}
+body{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:500}
+header{background:#00a04a}header h1{font-weight:800}
+nav button.on{border-color:var(--pop);color:#fff}
+.holebar,.pc,.panel{border:2px solid #0b0f0d;border-radius:22px;box-shadow:0 4px 0 #0b0f0d}
+.hset.done,.omrow{border:2px solid #0b0f0d;border-radius:18px}
+.panel.hset{border:3px solid #0b0f0d;box-shadow:0 4px 0 var(--pop)}
+.hn b{font-weight:800}.nm{font-size:21px;font-weight:800}
+.chips button{border:2px solid #0b0f0d;font-weight:800}.chips button.done{background:var(--soft);border-color:#00a04a}
+.chips button.cur{background:#0b0f0d;border-color:#0b0f0d;color:#fff}
+.sbtns{gap:5px}
+.sb{min-height:60px;font-size:24px;font-weight:800;border:2px solid #0b0f0d;border-radius:14px;box-shadow:0 3px 0 #0b0f0d}
+.sb small{font-weight:700}
+.sb.on{background:#00a04a;border-color:#0b0f0d;color:#fff}.sb.u.on{background:#e02424;border-color:#0b0f0d}
+.md,.bn{border:2px solid #0b0f0d;border-radius:14px;min-height:48px;box-shadow:0 3px 0 #0b0f0d;font-weight:800}
+.bn.on{background:#00a04a;border-color:#0b0f0d;color:#fff}.bn.neg-b.on{background:#e02424}
+.bn.auto:not(.on){box-shadow:none;border-style:dashed;border-color:#9aa8a1}
+.md.md-gold.on{background:#ffd43b}
+.btn{border-radius:16px;box-shadow:0 4px 0 #0b0f0d;font-weight:800;border:2px solid #0b0f0d}.btn.sub{background:#fff;color:var(--ink)}
+.btn.danger{background:#e02424}
+.seg{border:2px solid #0b0f0d}.seg button{font-weight:800}.seg button.on{background:#ffd43b;box-shadow:none}
+.par{border:2px solid #0b0f0d}
+.tag{font-weight:800}
+.vt{border:2px solid #0b0f0d}.vt.win{outline:4px solid var(--pop)}
+.opt{border:2px solid #0b0f0d}.opt.on{background:#fff6cc;border-color:#0b0f0d}
+input[type=checkbox]{accent-color:#00a04a}
+:focus-visible{outline-color:#ffd43b}
 </style>
 </head>
 <body>
