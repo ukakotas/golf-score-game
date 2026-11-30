@@ -27,7 +27,7 @@ cd golf-score-game
 bash infra/deploy-sakura.sh
 ```
 
-- `https://newtype-sign.jp/golf/` に公開される（別の名前にするなら `bash infra/deploy-sakura.sh 名前`）
+- `https://newtype-sign.jp/nigiri/` に公開される（別の名前にするなら `bash infra/deploy-sakura.sh 名前`）
 - 既存のフォルダがあれば止まる（他のサイトを上書きしない）
 - 更新するときは `git pull` してから `bash infra/deploy-sakura.sh --update`
 
