@@ -3,73 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#00a04a">
+<meta name="theme-color" content="#7fd0f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="スコアゲーム">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ゴルフ スコアゲーム</title>
+<title>握り計算</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--g:#00a04a;--ink:#0b0f0d;--soft:#e3f5ea;--pop:#ffd43b;--mute:#4a5550}
+:root{color-scheme:light;--g:#00a04a;--gd:#007a38;--ink:#0b0f0d;--pop:#ffd43b;--sky:#7fd0f5;--mute:#3f4a45}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#f2f7f4;color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",-apple-system,"Hiragino Sans",system-ui,sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f7a3c;color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",-apple-system,"Hiragino Sans",system-ui,sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 button,a{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
-header{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px}
-header h1{margin:0;font-size:20px;font-weight:800}
-main{max-width:520px;margin:0 auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 28px)}
-.card{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:16px;box-shadow:0 4px 0 var(--ink);margin-bottom:16px}
-.card h2{margin:0;font-size:19px;font-weight:800}
-.card p{margin:4px 0 0;color:var(--mute);font-size:14px}
-.games{display:grid;gap:8px;margin-top:14px}
-.gm{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--ink);border-radius:16px;padding:10px 12px;min-height:56px;background:#fff}
-.gm i{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:#fff}
-.gm.on{background:#fff6cc}.gm.on i{background:var(--g)}
-.gm b{display:block;font-weight:800;font-size:17px}
-.gm small{display:block;color:var(--mute);font-size:12px;line-height:1.4}
-.or{text-align:center;font-size:12px;font-weight:700;color:var(--mute);margin:-2px 0}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:16px;border:2px solid var(--ink);background:var(--g);color:#fff;font-weight:800;font-size:18px;box-shadow:0 4px 0 var(--ink);text-decoration:none;margin-top:16px}
-.btn.sub{background:#fff;color:var(--ink)}
-.btn.y{background:var(--pop);color:var(--ink)}
-.btn:disabled{opacity:.4}
-.cont{display:block;text-align:center;margin-top:12px;font-size:14px;font-weight:700;color:var(--ink);text-underline-offset:3px}
-.dlg{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
-.dlg>div{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:18px;max-width:340px;width:100%}
-.dlg p{margin:0 0 6px;font-weight:800}
-.dlg .row{display:flex;gap:8px}.dlg .btn{font-size:16px;min-height:50px}
+.hero{position:relative;height:clamp(310px,84vw,370px);background:linear-gradient(#5ec3f2,#bfe9fb 70%);overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.title{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px);text-align:center;z-index:2}
+.kicker{margin:0;font-size:13px;font-weight:900;color:var(--ink);letter-spacing:.12em}
+.logo{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px}
+.sushi{width:clamp(130px,38vw,165px);height:auto;flex:none;transform:rotate(-8deg);filter:drop-shadow(0 4px 0 #0b0f0d40)}
+.title h1{margin:0;font-size:clamp(58px,17vw,76px);font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);letter-spacing:.02em}
+.title h1 span{color:var(--pop)}
+.tag{display:inline-block;margin:12px 0 0;background:var(--ink);color:#fff;font-weight:800;font-size:12px;padding:3px 12px;border-radius:999px;letter-spacing:.08em}
+main{position:relative;max-width:520px;margin:-18px auto 0;padding:0 14px calc(env(safe-area-inset-bottom) + 30px);z-index:3}
+.panel{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:16px 14px 18px;box-shadow:0 6px 0 var(--ink)}
+.lab{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;font-weight:900}
+.lab b{background:var(--pop);border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{position:relative;border:3px solid var(--ink);border-radius:20px;background:#f3f6f4;padding:10px 4px 10px;text-align:center;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.tile svg{width:54px;height:54px;display:block;margin:0 auto 4px}
+.tile b{display:block;font-size:14px;font-weight:900;line-height:1.2}
+.tile small{display:block;font-size:10px;color:var(--mute);font-weight:700;margin-top:2px}
+.tile.on{background:#fff6cc}
+.tile .ck{position:absolute;top:-10px;right:-8px;width:28px;height:28px;border-radius:50%;background:var(--g);border:3px solid var(--ink);color:#fff;font-weight:900;font-size:14px;display:none;align-items:center;justify-content:center}
+.tile.on .ck{display:flex}
+.tile.off{opacity:.55}
+.rule{text-align:center;font-size:11px;font-weight:700;color:var(--mute);margin:10px 0 0}
+.start{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:68px;margin-top:16px;border:3px solid var(--ink);border-radius:22px;background:var(--pop);font-size:24px;font-weight:900;letter-spacing:.08em;box-shadow:0 6px 0 var(--ink);text-decoration:none}
+.start:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.start svg{width:26px;height:26px}
+.cont{display:block;text-align:center;margin-top:12px;font-size:14px;font-weight:800;text-underline-offset:3px}
+.sub{margin-top:16px;display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:12px 14px;box-shadow:0 5px 0 var(--ink);text-decoration:none}
+.sub:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.sub svg{flex:none;width:46px;height:46px}
+.sub b{display:block;font-size:17px;font-weight:900}
+.sub small{display:block;font-size:12px;color:var(--mute);font-weight:700;line-height:1.4}
+.sub i{margin-left:auto;font-style:normal;font-size:24px;font-weight:900}
+.extra{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:12px;font-weight:800;color:var(--mute)}
+.chip{min-height:38px;padding:0 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-size:14px;font-weight:800;color:var(--ink)}
+.chip.on{background:var(--g);color:#fff}
+.dlg{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.dlg>div{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:18px;max-width:340px;width:100%}
+.dlg p{margin:0 0 6px;font-weight:900}
+.dlg .row{display:flex;gap:8px}.dlg .start{font-size:17px;min-height:54px;letter-spacing:0;margin-top:12px}
+.foot{text-align:center;color:#ffffffc0;font-size:11px;margin-top:18px;font-weight:700}
+@media (prefers-reduced-motion:no-preference){.flag{transform-box:fill-box;transform-origin:0 50%;animation:wave 2.4s ease-in-out infinite}.cloud{animation:drift 30s linear infinite}}
+@keyframes wave{50%{transform:skewY(-6deg) scaleX(.92)}}
+@keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(460px)}}
 </style>
 </head>
 <body>
-<header><h1>ゴルフ スコアゲーム</h1></header>
+<div class="hero">
+  <svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="ball" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd8d3"/></radialGradient></defs>
+    <circle cx="330" cy="58" r="26" fill="#fff3a8"/><circle cx="330" cy="58" r="18" fill="#ffe066"/>
+    <g class="cloud" fill="#fff" opacity=".9"><ellipse cx="40" cy="120" rx="34" ry="12"/><ellipse cx="62" cy="112" rx="20" ry="12"/></g>
+    <path d="M0 200 Q90 160 190 190 T390 175 V300 H0Z" fill="#7cd36a"/>
+    <path d="M0 232 Q110 200 230 228 T390 215 V300 H0Z" fill="#3fb257"/>
+    <path d="M0 262 Q150 238 390 256 V300 H0Z" fill="#0f7a3c"/>
+    <ellipse cx="318" cy="218" rx="62" ry="15" fill="#9be38a" stroke="#0b0f0d" stroke-width="2.5"/>
+    <ellipse cx="330" cy="218" rx="9" ry="3.5" fill="#0b0f0d"/>
+    <rect x="328" y="166" width="4" height="54" rx="2" fill="#0b0f0d"/>
+    <path class="flag" d="M332 168 L368 178 L332 189Z" fill="#e8590c" stroke="#0b0f0d" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="96" cy="250" rx="30" ry="6" fill="#0b0f0d" opacity=".25"/>
+    <circle cx="96" cy="230" r="20" fill="url(#ball)" stroke="#0b0f0d" stroke-width="2.5"/>
+    <g fill="#b9c4be"><circle cx="90" cy="224" r="2"/><circle cx="99" cy="222" r="2"/><circle cx="105" cy="230" r="2"/><circle cx="93" cy="233" r="2"/><circle cx="101" cy="238" r="2"/><circle cx="86" cy="231" r="2"/></g>
+    <path d="M120 236 q50 -56 196 -22" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+  </svg>
+  <div class="title"><p class="kicker">ゴルフのサイドゲーム</p><div class="logo"><svg class="sushi" viewBox="0 0 120 96" aria-hidden="true">
+    <ellipse cx="58" cy="86" rx="46" ry="7" fill="#0b0f0d" opacity=".25"/>
+    <path d="M14 66 Q14 44 58 44 Q102 44 102 66 Q102 84 58 84 Q14 84 14 66Z" fill="#fff" stroke="#0b0f0d" stroke-width="4"/>
+    <g fill="#e9eee9"><ellipse cx="30" cy="70" rx="5" ry="3"/><ellipse cx="46" cy="76" rx="5" ry="3"/><ellipse cx="72" cy="76" rx="5" ry="3"/><ellipse cx="88" cy="68" rx="5" ry="3"/><ellipse cx="60" cy="66" rx="5" ry="3"/></g>
+    <path d="M8 52 Q20 30 60 32 Q102 34 112 54 Q100 62 60 60 Q18 60 8 52Z" fill="#ff7a59" stroke="#0b0f0d" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M26 40 Q34 50 30 58 M46 36 Q54 47 50 59 M66 35 Q74 46 70 60 M86 38 Q93 48 90 58" fill="none" stroke="#ffd2c2" stroke-width="4" stroke-linecap="round"/>
+    <rect x="50" y="30" width="16" height="54" rx="2" fill="#1d2b22" stroke="#0b0f0d" stroke-width="3"/>
+    <rect x="80" y="2" width="4" height="40" rx="2" fill="#0b0f0d"/>
+    <path class="flag" d="M84 4 L110 11 L84 19Z" fill="#ffd43b" stroke="#0b0f0d" stroke-width="3" stroke-linejoin="round"/>
+  </svg><h1 aria-label="握り計算"><span>計算</span></h1></div><p class="tag">オリ・ラス・ホールマッチ</p></div></div>
+</div>
 <main id="app"></main>
 <div id="layer"></div>
 <script>
 {
 const KEY='golfgame.v1',MK='golfmenu.v1';
-let sel={oly:true,ras:true,hm:false};
+let sel={oly:true,ras:true,hm:false,near:true,dora:true},dlg=false;
 try{const m=JSON.parse(localStorage.getItem(MK));if(m)sel=Object.assign(sel,m)}catch(e){}
-let going=false,dlg=false;
+const saveSel=()=>{try{localStorage.setItem(MK,JSON.stringify(sel))}catch(e){}};
 const inProgress=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return !!(d&&Array.isArray(d.holes)&&d.holes.some(h=>h&&Array.isArray(h.s)&&h.s.some(x=>x!=null)))}catch(e){return false}};
-const G=[['oly','オリンピック','メダル・砂・竿・ニアピン・ドラコンなど'],['ras','ラスベガス','2人の打数を2桁の数字にして比べる'],['hm','ホールマッチ','2人の合計打数で比べる・1ホール500P（4人）']];
-function url(isNew){const g=Object.keys(sel).filter(k=>sel[k]).join(',');return 'score.html?g='+encodeURIComponent(g)+(isNew?'&new=1':'')}
+const url=isNew=>'score.html?g='+encodeURIComponent(['oly','ras','hm'].filter(k=>sel[k]).join(','))+'&np='+(sel.near?1:0)+'&dr='+(sel.dora?1:0)+(isNew?'&new=1':'');
+const ICON={
+ oly:`<svg viewBox="0 0 54 54"><path d="M17 4h8l4 14h-8zM37 4h-8l-4 14h8z" fill="#2b6cb0" stroke="#0b0f0d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="27" cy="33" r="16" fill="#ffd43b" stroke="#0b0f0d" stroke-width="2.5"/><circle cx="27" cy="33" r="10" fill="none" stroke="#e0a526" stroke-width="2.5"/><path d="M27 27l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#fff" stroke="#0b0f0d" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+ ras:`<svg viewBox="0 0 54 54"><rect x="5" y="10" width="22" height="32" rx="4" fill="#fff" stroke="#0b0f0d" stroke-width="2.5" transform="rotate(-10 16 26)"/><rect x="25" y="10" width="22" height="32" rx="4" fill="#e02424" stroke="#0b0f0d" stroke-width="2.5" transform="rotate(10 36 26)"/><text x="15" y="33" font-size="17" font-weight="900" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" transform="rotate(-10 16 26)">4</text><text x="37" y="33" font-size="17" font-weight="900" fill="#fff" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" transform="rotate(10 36 26)">5</text></svg>`,
+ hm:`<svg viewBox="0 0 54 54"><rect x="9" y="8" width="2.5" height="30" fill="#0b0f0d"/><path d="M11.5 9l12 4-12 4z" fill="#2b6cb0" stroke="#0b0f0d" stroke-width="2"/><rect x="42.5" y="8" width="2.5" height="30" fill="#0b0f0d"/><path d="M42.5 9l-12 4 12 4z" fill="#e8590c" stroke="#0b0f0d" stroke-width="2"/><circle cx="27" cy="36" r="12" fill="#0b0f0d"/><text x="27" y="41" font-size="13" font-weight="900" fill="#ffd43b" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif">VS</text></svg>`,
+ sum:`<svg viewBox="0 0 46 46"><rect x="4" y="6" width="38" height="34" rx="8" fill="#e3f5ea" stroke="#0b0f0d" stroke-width="2.5"/><rect x="10" y="13" width="7" height="20" rx="3" fill="#fff" stroke="#0b0f0d" stroke-width="2"/><rect x="20" y="13" width="7" height="20" rx="3" fill="#fff" stroke="#0b0f0d" stroke-width="2"/><rect x="30" y="13" width="7" height="20" rx="3" fill="#fff" stroke="#0b0f0d" stroke-width="2"/><rect x="7" y="20" width="33" height="6" rx="3" fill="#ffd43b" stroke="#0b0f0d" stroke-width="2"/></svg>`};
+const G=[['oly','オリンピック','メダル・砂・竿'],['ras','ラスベガス','2桁の数字で勝負'],['hm','ホールマッチ','合計打数・4人']];
 function render(){
   const any=sel.oly||sel.ras||sel.hm,ip=inProgress();
-  document.getElementById('app').innerHTML=`<section class="card"><h2>スコアを入れて遊ぶ</h2><p>打数を入れて、ゲームを自動で計算します。</p>
-    <div class="games">${G.map(([k,l,d],i)=>`${i===2?'<div class="or">ラスとホールマッチはどちらか一方</div>':''}<button class="gm ${sel[k]?'on':''}" data-g="${k}" aria-pressed="${sel[k]}"><i>${sel[k]?'✓':''}</i><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>
-    <button class="btn" data-act="new" ${any?'':'disabled'}>新しいラウンドを始める</button>
-    ${ip?'<a class="cont" href="score.html">途中のラウンドの続きから ›</a>':''}</section>
-  <section class="card"><h2>集計だけ</h2><p>スコアはゴルフ場のモニターで入れる日に。オリンピックの点数だけを数えます。</p>
-    <a class="btn y" href="oly.html">オリンピックの集計だけ</a></section>`;
-  document.getElementById('layer').innerHTML=dlg?`<div class="dlg"><div><p>途中のラウンドのスコアを消して、新しく始めますか？</p><p style="font-weight:500;font-size:14px;color:#4a5550">メンバーとルールの設定は残ります。</p>
-    <div class="row"><button class="btn sub" data-act="no">やめる</button><a class="btn" href="${url(true)}">始める</a></div></div></div>`:'';
+  document.getElementById('app').innerHTML=`<section class="panel">
+    <p class="lab"><b>GAME</b>あそぶゲームをえらぶ</p>
+    <div class="tiles">${G.map(([k,l,d])=>`<button class="tile ${sel[k]?'on':''}" data-g="${k}" aria-pressed="${sel[k]}"><span class="ck">✓</span>${ICON[k]}<b>${l}</b><small>${d}</small></button>`).join('')}</div>
+    <p class="rule">ラスとホールマッチはどちらか一方</p>
+    ${sel.oly?`<div class="extra"><span>オリに入れる：</span><button class="chip ${sel.near?'on':''}" data-x="near">${sel.near?'✓ ':''}ニアピン</button><button class="chip ${sel.dora?'on':''}" data-x="dora">${sel.dora?'✓ ':''}ドラコン</button></div>`:''}
+    <button class="start" data-act="new" ${any?'':'disabled style="opacity:.4"'}><svg viewBox="0 0 26 26"><path d="M7 4l15 9-15 9z" fill="#0b0f0d"/></svg>スタート</button>
+    ${ip?'<a class="cont" href="score.html">つづきから ›</a>':''}
+  </section>
+  <a class="sub" href="oly.html">${ICON.sum}<span><b>集計だけ</b><small>スコアはモニターで入れる日に。<br>オリの点数だけ数える</small></span><i>›</i></a>
+`;
+  document.getElementById('layer').innerHTML=dlg?`<div class="dlg"><div><p>前のラウンドのスコアを消して、新しく始めますか？</p><p style="font-weight:500;font-size:14px;color:#3f4a45">メンバーとルールの設定は残ります。</p>
+    <div class="row"><button class="start" data-act="no" style="background:#fff">やめる</button><a class="start" href="${url(true)}">始める</a></div></div></div>`:'';
 }
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-g]');
-  if(g){const k=g.dataset.g;sel[k]=!sel[k];if(sel[k]&&k==='ras')sel.hm=false;if(sel[k]&&k==='hm')sel.ras=false;try{localStorage.setItem(MK,JSON.stringify(sel))}catch(x){}render();return}
+  if(g){const k=g.dataset.g;sel[k]=!sel[k];if(sel[k]&&k==='ras')sel.hm=false;if(sel[k]&&k==='hm')sel.ras=false;saveSel();render();return}
+  const x=e.target.closest('[data-x]');if(x){sel[x.dataset.x]=!sel[x.dataset.x];saveSel();render();return}
   const a=e.target.closest('[data-act]');if(!a)return;
   if(a.dataset.act==='new'){if(inProgress()){dlg=true;render()}else location.href=url(true)}
   if(a.dataset.act==='no'){dlg=false;render()}
