@@ -150,6 +150,7 @@ h3.sub{font-size:14px;margin:16px 0 4px;font-weight:900}
 .panel.half .seg{display:flex}.panel.half .seg button{flex:1;min-height:48px}
 .tedit{margin-top:12px;padding:12px;border-radius:14px;background:#fffbe6;border:2px dashed #0b0f0d}
 .tedit .seg{display:flex}.tedit .seg button{flex:1}
+.btn:disabled{opacity:.4;box-shadow:none;cursor:not-allowed}
 .dlg{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
 .dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:360px;width:100%}
 .dlg p{margin:0 0 6px;font-weight:700}
@@ -281,8 +282,8 @@ function teeOrder(h){
 const ovAt=h=>{for(let k=h;k>=(h>=9?9:0);k--){const o=st.holes[k].rotFrom;if(o&&o.rot)return o}return null};
 const rotOf=h=>{const o=ovAt(h);if(o)return o.rot;const v=C().vegas;return (h>=9?v.rotIn:v.rot)||'fixed'};
 const partnerOf=h=>{const o=ovAt(h);if(o&&o.rot==='fixed')return +o.partner||1;const v=C().vegas;return +(h>=9?v.partnerIn:v.partner)||1};
-function modeUI(sfx,compact){
-  const c=C(),v=c.vegas,rot=v['rot'+sfx]||'fixed',pt=+v['partner'+sfx]||1,k='vegas.rot'+sfx;
+function modeUI(sfx,compact,unchosen){
+  const c=C(),v=c.vegas,rot=unchosen?'':(v['rot'+sfx]||'fixed'),pt=+v['partner'+sfx]||1,k='vegas.rot'+sfx;
   const list=compact?`<div class="seg">${ROT.map(r=>`<button class="${rot===r[0]?'on':''}" data-act="set" data-k="${k}" data-v="${r[0]}">${r[1]}</button>`).join('')}</div>`
     :`<div class="opts">${ROT.map(r=>`<button class="opt ${rot===r[0]?'on':''}" data-act="set" data-k="${k}" data-v="${r[0]}"><b>${r[1]}</b><small>${r[2]}</small></button>`).join('')}</div>`;
   const partner=rot==="fixed"?`<div class="f" style="grid-template-columns:minmax(0,1fr)"><span>${esc(c.names[0])}と組む人</span><div class="seg">${[1,2,3].map(x=>`<button class="${pt===x?'on':''}" data-act="set" data-k="vegas.partner${sfx}" data-v="${x}">${esc(c.names[x])}</button>`).join('')}</div></div>`:'';
@@ -441,8 +442,9 @@ function renderPlay(){
       <p class="note">${ot.length?'あと'+(4-ot.length)+'人':(H.order?'この打順で始めます。':(h===0?'タップしなければ、メンバーの並び順になります。':'タップしなければ、9番のスコアが良い順になります。'))} 1番と4番、2番と3番がペアです。</p>`;
   const halfUI=`<div class="panel hset half"><h2>${hl}（${hr}）の設定</h2>
       ${hasGameChoice?`<p class="note" style="margin:4px 0 6px">やるゲーム</p>${gameSeg(h===0?'gamesOut':'gamesIn')}`:''}
-      ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">ラスのチームの決め方</p>${modeUI(h===0?'':'In',true)}${rotOf(h)==='o1423'?orderPick:''}`:''}
-      <button class="btn" data-act="halfok" style="width:100%;margin-top:14px">${hl}を始める</button>
+      ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">ラスのチームの決め方</p>${modeUI(h===0?'':'In',true,!H.rotChosen)}${H.rotChosen&&rotOf(h)==='o1423'?orderPick:''}`:''}
+      ${hasTeamChoice&&!H.rotChosen?`<p class="note neg" style="margin-top:12px">ラスのチームの決め方を選んでください。</p>`:''}
+      <button class="btn" data-act="halfok" style="width:100%;margin-top:14px" ${hasTeamChoice&&!H.rotChosen?'disabled':''}>${hl}を始める</button>
       <p class="note">${hl}の9ホール分をまとめて決めます。このあと${h+1}番ホールのパーとオリ倍率を決めます。</p></div>`;
   const halfEdit=isHalf&&(hasGameChoice||hasTeamChoice)?`<button class="bn" data-act="halfedit" style="margin-top:10px">${hl}の設定を変える</button>`:'';
   const omStep=`<div class="par omstep ${omOf(H)!==(+c.omDef||1)?'up':''}"><button data-act="omd" data-v="-1" aria-label="倍率を下げる">−</button><label>×<input type="number" inputmode="numeric" min="1" max="99" data-om="1" value="${omOf(H)}" aria-label="オリ倍率"></label><button data-act="omd" data-v="1" aria-label="倍率を上げる">＋</button></div>`;
@@ -598,7 +600,7 @@ document.addEventListener('click',e=>{
     case 'ordTap':if(!st.ordTap.includes(p))st.ordTap.push(p);if(st.ordTap.length===4){H.order=st.ordTap;st.ordTap=null}break;
     case 'ordAuto':delete H.order;break;
     case 'clearHole':st.holes[st.cur]=blankHoles()[0];break;
-    case 'set':setPath(el.dataset.k,el.dataset.k==='vegas.keepPair'?v==='1':['n','vegas.ghost','vegas.partner','vegas.partnerIn','vegas.round'].includes(el.dataset.k)?+v:v);break;
+    case 'set':if(/^vegas\.(rot|partner)(In)?$/.test(el.dataset.k)){st.holes[/In$/.test(el.dataset.k)?9:0].rotChosen=true}setPath(el.dataset.k,el.dataset.k==='vegas.keepPair'?v==='1':['n','vegas.ghost','vegas.partner','vegas.partnerIn','vegas.round'].includes(el.dataset.k)?+v:v);break;
     case 'solo':H.solo=H.solo===p?null:p;break;
     case 'addMedal':c.medals.push({id:uid(),name:'新メダル',desc:'',pts:1,on:true,multi:false});break;
     case 'delMedal':c.medals.splice(+v,1);break;
