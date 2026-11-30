@@ -18,6 +18,19 @@
 - `oly.html` … オリンピックの集計だけ
 - `manifest.webmanifest`, `sw.js`, `icons/` … ホーム画面追加・オフライン用
 
+## さくらのレンタルサーバーに置く（newtype-sign.jp）
+Mac のターミナルで実行する（鍵 `~/.ssh/sakura_newtype` を使う）。
+
+```bash
+git clone --depth 1 https://github.com/ukakotas/golf-score-game.git
+cd golf-score-game
+bash infra/deploy-sakura.sh
+```
+
+- `https://newtype-sign.jp/golf/` に公開される（別の名前にするなら `bash infra/deploy-sakura.sh 名前`）
+- 既存のフォルダがあれば止まる（他のサイトを上書きしない）
+- 更新するときは `git pull` してから `bash infra/deploy-sakura.sh --update`
+
 ## 自社のVPSに置く（さくらのVPS など。Ubuntu + nginx）
 1. ドメインの DNS で、使うアドレス（例：`golf.example.jp`）をVPSのIPアドレスに向ける（A レコード）
 2. サーバーにログインして、次の2行を実行する（`--domain` と `--email` は自分のものに置き換える）
