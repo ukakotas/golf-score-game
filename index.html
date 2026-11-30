@@ -454,19 +454,19 @@ function renderPlay(){
   const gLabel=k=>({both:'オリとラス',oly:'オリだけ',ras:'ラスだけ'})[C()[k]||'both'];
   const tLabel=x=>(ROT.find(r=>r[0]===(C().vegas['rot'+x]||'fixed'))||ROT[0])[1];
   const unchosen=hasTeamChoice&&isStart&&!H.rotChosen;
-  const lotKind=rotOf(h)==='o1423'?'order':'pair';
+  const lotKind=H.rotChosen&&rotOf(h)==='fixed'?'pair':'order';
   const pairTxt=t=>`${t[0].map(i=>esc(nms[i])).join('・')} vs ${t[1].map(i=>esc(nms[i])).join('・')}`;
-  const lotRes=H.lot?(H.lot.kind==='order'?H.lot.v.map((i,k)=>`<span><b>${k+1}</b>${esc(nms[i])}</span>`).join('')+`<p class="note" style="width:100%;text-align:center;margin:6px 0 0">ペア：${pairTxt(norm([[H.lot.v[0],H.lot.v[3]],[H.lot.v[1],H.lot.v[2]]]))}</p>`:(()=>{const t=PAIRS[H.lot.v-1];return `<span>${t[0].map(i=>esc(nms[i])).join('・')}</span><span>vs</span><span>${t[1].map(i=>esc(nms[i])).join('・')}</span>`})()):'';
-  const lotUI=`<div class="lot"><button class="btn lotbtn" data-act="lot" data-v="${lotKind}">${H.lot&&H.lot.kind===lotKind?'もう一度くじを引く':(lotKind==='order'?'くじで打順を決める':'くじでペアを決める')}</button>
+  const lotRes=H.lot?(H.lot.kind==='order'?H.lot.v.map((i,k)=>`<span><b>${k+1}</b>${esc(nms[i])}</span>`).join('')+(H.rotChosen&&rotOf(h)==='o1423'?`<p class="note" style="width:100%;text-align:center;margin:6px 0 0">ペア：${pairTxt(norm([[H.lot.v[0],H.lot.v[3]],[H.lot.v[1],H.lot.v[2]]]))}</p>`:`<p class="note" style="width:100%;text-align:center;margin:6px 0 0">打順（ティーショットの順番）</p>`):(()=>{const t=PAIRS[H.lot.v-1];return `<span>${t[0].map(i=>esc(nms[i])).join('・')}</span><span>vs</span><span>${t[1].map(i=>esc(nms[i])).join('・')}</span>`})()):'';
+  const lotUI=`<div class="lot"><button class="btn lotbtn" data-act="lot" data-v="${lotKind}">${H.lot&&H.lot.kind===lotKind?'もう一度くじを引く':(lotKind==='order'?'くじ引き（打順を決める）':'くじ引き（ペアを決める）')}</button>
       <div class="lotres" id="lotres">${H.lot&&H.lot.kind===lotKind?`<div class="order">${lotRes}</div>`:''}</div>
-      ${H.lot&&H.lot.kind==='order'&&lotKind==='order'?'<div class="row" style="justify-content:center"><button class="bn" data-act="lotclear">くじを使わず手で入れる</button></div>':''}</div>`;
+      ${H.lot&&H.lot.kind==='order'&&lotKind==='order'&&H.rotChosen&&rotOf(h)==='o1423'?'<div class="row" style="justify-content:center"><button class="bn" data-act="lotclear">くじを使わず手で入れる</button></div>':''}</div>`;
   let halfUI='';
   if(isStart){
     halfUI=`<div class="panel hset half"><h2>ラウンドの設定</h2>
       <p class="note" style="margin:4px 0 6px">スタートホール</p>
       <div class="seg">${[1,10].map(x=>`<button class="${(SI()===0?1:10)===x?'on':''}" data-act="startset" data-v="${x}">${x}番から</button>`).join('')}</div>
       ${hasGameChoice?`<p class="note" style="margin:14px 0 6px">やるゲーム</p>${gameSeg(gkOf(h))}`:''}
-      ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">ラスのチームの決め方</p>${modeUI(sfxOf(h),true,!H.rotChosen)}${H.rotChosen&&(rotOf(h)==='o1423'||rotOf(h)==='fixed')?lotUI:''}${H.rotChosen&&rotOf(h)==='o1423'&&!(H.lot&&H.lot.kind==='order')?orderPick:''}`:''}
+      ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">ラスのチームの決め方</p>${modeUI(sfxOf(h),true,!H.rotChosen)}${lotUI}${H.rotChosen&&rotOf(h)==='o1423'&&!(H.lot&&H.lot.kind==='order')?orderPick:''}`:''}
       ${unchosen?`<p class="note neg" style="margin-top:12px">ラスのチームの決め方を選んでください。</p>`:''}
       <button class="btn" data-act="halfok" style="width:100%;margin-top:14px" ${unchosen?'disabled':''}>スタート</button>
       <p class="note">ここで決めたことは後半も同じになります（後半の始めに変更もできます）。</p></div>`;
