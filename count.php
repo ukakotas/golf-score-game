@@ -19,11 +19,24 @@ $data = $raw ? json_decode($raw, true) : array();
 if (!is_array($data)) { $data = array(); }
 date_default_timezone_set('Asia/Tokyo');
 $day = date('Y-m-d');
-if (!isset($data[$day])) { $data[$day] = array('view' => 0, 'start' => 0, 'cont' => 0, 'oly' => 0, 'people' => array()); }
+if (!isset($data[$day])) { $data[$day] = array('view' => 0, 'start' => 0, 'cont' => 0, 'oly' => 0, 'new' => 0, 'people' => array()); }
 $data[$day][$e] = (isset($data[$day][$e]) ? $data[$day][$e] : 0) + 1;
+if (!isset($data['_seen']) || !is_array($data['_seen'])) {
+  // first run: treat everyone already recorded as known, and fill in each day's new count
+  $data['_seen'] = array();
+  $days = array_keys($data); sort($days);
+  foreach ($days as $dd) {
+    if ($dd === '_seen' || !is_array($data[$dd]) || !isset($data[$dd]['people'])) { continue; }
+    $n = 0;
+    foreach ($data[$dd]['people'] as $ph) { if (!isset($data['_seen'][$ph])) { $data['_seen'][$ph] = $dd; $n++; } }
+    $data[$dd]['new'] = $n;
+  }
+}
+if (!isset($data[$day]['new'])) { $data[$day]['new'] = 0; }
 if ($u !== '') {
   $h = substr(md5($u), 0, 12);
   if (!in_array($h, $data[$day]['people'], true)) { $data[$day]['people'][] = $h; }
+  if (!isset($data['_seen'][$h])) { $data['_seen'][$h] = $day; $data[$day]['new']++; }
 }
 ftruncate($fp, 0);
 fwrite($fp, json_encode($data));
