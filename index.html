@@ -263,7 +263,7 @@ const defaults=()=>({
     {id:'maron',name:'マロン',desc:'オプション（使う時はチェック）',pts:-3,on:false}],
   birdieAdded:true,minusAdded:true,nearAdded:true,
   vegas:{on:true,flip:true,eagle2:false,cap9:false,rot:'fixed',partner:1,rotIn:'fixed',partnerIn:1,tie:'add',round:5,roundSet:true,carryHalf:true,keepPair:true,m3:'solo',ghost:1,who3:'rot'},
-  mult:{oly:100,veg:50},yenRate:true,omDef:2,gamesOut:'both',gamesIn:'both',start:1,
+  mult:{oly:100,veg:50},hm:{on:false,pts:500},yenRate:true,omDef:2,gamesOut:'both',gamesIn:'both',start:1,
   pars:DEF_PARS.slice(),
   courses:[],course:''
 });
@@ -279,6 +279,7 @@ function load(){
       st.cfg.vegas=Object.assign(defaults().vegas,d.cfg.vegas||{});
       {const V=st.cfg.vegas;if(V.rot==='rot6')V.rot='fixed';if(!d.cfg.vegas||d.cfg.vegas.rotIn===undefined){V.rotIn=V.rot;V.partnerIn=V.partner}if(V.rotIn==='rot6')V.rotIn='fixed';}
       st.cfg.mult=Object.assign({oly:100,veg:50},d.cfg.mult||{});
+      st.cfg.hm=Object.assign({on:false,pts:500},d.cfg.hm||{});
       if(!(d.cfg.vegas||{}).roundSet){st.cfg.vegas.round=5;st.cfg.vegas.roundSet=true}
       if(!d.cfg.yenRate){if(+st.cfg.mult.oly===1)st.cfg.mult.oly=100;if(+st.cfg.mult.veg===1)st.cfg.mult.veg=50;st.cfg.yenRate=true}
       st.cfg.n=Math.min(4,Math.max(2,+st.cfg.n||4));
@@ -313,6 +314,8 @@ const olyAt=h=>C().olyOn&&(!rasEnabled()||gamesOf(h)!=='ras');
 const rasAt=h=>rasEnabled()&&(!C().olyOn||gamesOf(h)!=='oly');
 const GOPT=[['both','両方'],['oly','オリだけ'],['ras','ラスだけ']];
 const gameSeg=k=>`<div class="seg">${GOPT.map(([x,l])=>`<button class="${(C()[k]||'both')===x?'on':''}" data-act="set" data-k="${k}" data-v="${x}">${l}</button>`).join('')}</div>`;
+const hmOn=()=>!!(C().hm&&C().hm.on&&C().n===4);
+const teamsOn=h=>(vegasOn()&&rasAt(h))||hmOn();
 const omOf=H=>H.om!=null?+H.om:(+C().omDef||1);
 const P=()=>C().names.slice(0,C().n);
 const vegasOn=()=>C().vegas.on&&C().n>=3;
@@ -352,8 +355,8 @@ function teamsRaw(h){
   return PAIRS[i];
 }
 function teamPanel(h){
-  if(!vegasOn()||!rasAt(h))return '';
-  const v=C().vegas,H=st.holes[h],names=P(),tm=teams(h),rot=rotOf(h),lab=ROT.find(r=>r[0]===rot)||ROT[0];
+  if(!teamsOn(h))return '';
+  const v=C().vegas,H=st.holes[h],names=P(),tm=teams(h),rot=rotOf(h),lab=ROT.find(r=>r[0]===rot)||ROT[0],rasH=vegasOn()&&rasAt(h);
   let body='';
   const head='';
   const kept=vegasOn()&&vegasAll().K[h];
@@ -372,7 +375,9 @@ function teamPanel(h){
   const show=tm?`<div class="tm"><span class="tag">チームA</span> ${bn(tm[0])}　<span class="tag tB">チームB</span> ${bn(tm[1])}</div>`:'';
   const vr=vegasHole(h),pd=vegasAll().pend[h]||0;
   const carryNote=!vr&&pd&&C().vegas.tie!=='none'?`<p class="note neg">前のホールから持ち越し中（このホールは×${C().vegas.tie==='double'?2**pd:1+pd}）</p>`:'';
-  const live=!tm?'<p class="note">↑ チームを決めてください。</p>':vr?`<div class="live"><span>A <b>${vr.info[0].num}</b>${vr.info[0].flipped?'<i class="flip">返し</i>':''}</span><span>B <b>${vr.info[1].num}</b>${vr.info[1].flipped?'<i class="flip">返し</i>':''}</span><span class="lr">${resTxt(vr)}</span></div>${c10UI(h)}`:`${carryNote}<p class="note">打数を入れると、ここに結果が出ます。</p>`;
+  const hr=hmOn()?hmAll()[h]:null,hpd=(()=>{const pv=prevH(h);const r=pv!=null&&hmOn()?hmAll()[pv]:null;return r&&r.carryOut?r.carryOut:0})();
+  const hmLine=!hmOn()||!tm?'':hr?`<div class="live"><span>ホールマッチ</span><span>A <b>${hr.sum[0]}</b></span><span>B <b>${hr.sum[1]}</b></span><span class="lr">${hmTxt(hr)}</span></div>`:`<p class="note">ホールマッチ：打数を入れると2人の合計で比べます${hpd?`（持ち越し中：このホールは${hpd+1}ホール分）`:''}。</p>`;
+  const live=!tm?'<p class="note">↑ チームを決めてください。</p>':!rasH?'':vr?`<div class="live"><span>A <b>${vr.info[0].num}</b>${vr.info[0].flipped?'<i class="flip">返し</i>':''}</span><span>B <b>${vr.info[1].num}</b>${vr.info[1].flipped?'<i class="flip">返し</i>':''}</span><span class="lr">${resTxt(vr)}</span></div>${c10UI(h)}`:`${carryNote}<p class="note">打数を入れると、ここに結果が出ます。</p>`;
   let tedit='';
   if(C().n===4&&!kept){
     if(st.teamEdit===h){
@@ -383,7 +388,7 @@ function teamPanel(h){
     }else tedit=`<div class="row"><button class="bn mini" data-act="tedit">ペアを変える</button>${H.rotFrom?`<span class="note cbadge" style="align-self:center">${h+1}番からペア変更</span>`:''}</div>`;
   }
   const chg='';
-  return `<div class="panel ras"><h2>ラスベガス（${C().n===3?(v.m3==='ghost'?'3人・ゴースト':'3人・1人対2人')+(v.who3==='pick'?'':'・毎ホール交代'):'チーム：'+lab[1]}）${chg}</h2>${head}${body}${show}${tedit}${live}</div>`;
+  return `<div class="panel ras"><h2>${!rasH?'チーム（'+lab[1]+'）':'ラスベガス（'+(C().n===3?(v.m3==='ghost'?'3人・ゴースト':'3人・1人対2人')+(v.who3==='pick'?'':'・毎ホール交代'):'チーム：'+lab[1])+'）'}${chg}</h2>${head}${body}${show}${tedit}${live}${hmLine}</div>`;
 }
 const c10UI=h=>{const L=lastOfFirst(),F=S2();if(h!==L||C().vegas.tie==='none'||!rasAt(F))return '';const r=vegasHole(L);if(!r||r.win>=0)return '';const c=st.holes[L].c10||'yes';return `<p class="note" style="margin-top:8px">${L+1}番が引き分け：持ち越しをどうしますか？</p><div class="seg"><button class="${c==='yes'?'on':''}" data-act="c10" data-v="yes">${F+1}番へ持ち越す</button><button class="${c==='no'?'on':''}" data-act="c10" data-v="no">${L+1}番で終わり</button></div>`};
 const carryMul=h=>{if(!vegasOn()||!rasAt(h)||C().vegas.tie==='none')return 1;const pd=vegasAll().pend[h]||0;if(!pd)return 1;if(!vegasHole(h)&&!(prevH(h)!=null&&isTieCarry(prevH(h))))return 1;return C().vegas.tie==='double'?2**pd:1+pd};
@@ -409,6 +414,15 @@ function vegasAll(){
   out.pend=pend;out.T=TT;out.K=K;return out;
 }
 const vegasHole=h=>vegasOn()?vegasAll()[h]:null;
+function hmAll(){
+  const out=Array(18).fill(null);if(!hmOn())return out;let carry=0;const Z=lastH();
+  for(const h of PO()){const T=teams(h),H=st.holes[h];if(!T||T.length!==2||[0,1,2,3].some(i=>H.s[i]==null))continue;
+    const sum=T.map(tm=>tm.reduce((a,i)=>a+H.s[i],0)),win=sum[0]<sum[1]?0:sum[1]<sum[0]?1:-1,mul=1+carry,pts=[0,0,0,0];
+    if(win>=0){T.forEach((tm,k)=>tm.forEach(i=>pts[i]=(k===win?1:-1)*mul));carry=0}else carry++;
+    out[h]={sum,win,mul,pts,carryOut:win<0&&h!==Z?carry:0};}
+  return out;
+}
+const hmTxt=r=>r.win<0?'引き分け'+(r.carryOut?'（次へ持ち越し）':''):`チーム${r.win?'B':'A'}の勝ち +${(r.mul*(+C().hm.pts||0)).toLocaleString('ja-JP')}P`+(r.mul>1?`（${r.mul}ホール分）`:'');
 function vegasBase(h,T){
   if(!vegasOn()||!T||!rasAt(h))return null;
   const H=st.holes[h],v=C().vegas,par=C().pars[h];
@@ -445,19 +459,19 @@ function olyRaw(h){
 const bonPar=(b,par)=>!b.par||+b.par===par;
 const settle=raw=>{const s=raw.reduce((a,b)=>a+b,0);return raw.map(x=>x*raw.length-s)};
 function totals(){
-  const n=C().n,z=()=>Array(n).fill(0),t={str:z(),raw:z(),set:z(),veg:z(),tot:z()};
+  const n=C().n,z=()=>Array(n).fill(0),t={str:z(),raw:z(),set:z(),veg:z(),hm:z(),tot:z()},HM=hmAll();
   st.holes.forEach((H,h)=>{
     const raw=olyRaw(h),se=settle(raw),v=vegasHole(h);
-    for(let i=0;i<n;i++){if(H.s[i]!=null)t.str[i]+=H.s[i];t.raw[i]+=raw[i];t.set[i]+=se[i];if(v)t.veg[i]+=v.pts[i];}
+    for(let i=0;i<n;i++){if(H.s[i]!=null)t.str[i]+=H.s[i];t.raw[i]+=raw[i];t.set[i]+=se[i];if(v)t.veg[i]+=v.pts[i];if(HM[h])t.hm[i]+=HM[h].pts[i];}
   });
-  for(let i=0;i<n;i++)t.tot[i]=t.set[i]*(+C().mult.oly||0)+t.veg[i]*(+C().mult.veg||0);
+  for(let i=0;i<n;i++)t.tot[i]=t.set[i]*(+C().mult.oly||0)+t.veg[i]*(+C().mult.veg||0)+t.hm[i]*(+C().hm.pts||0);
   return t;
 }
 const SHORT={'-2':'イーグル','-1':'バーディ','0':'パー','1':'ボギー','2':'ダボ','3':'トリ','4':'+4'};
 const relName=d=>d<=-3?'アルバトロス':d===-2?'イーグル':d===-1?'バーディー':d===0?'パー':d===1?'ボギー':d===2?'Wボギー':'+'+d;
 
 function renderPlay(){
-  const c=C(),h=st.cur,H=st.holes[h],par=c.pars[h],tm=vegasOn()&&rasAt(h)?teams(h):null;
+  const c=C(),h=st.cur,H=st.holes[h],par=c.pars[h],tm=teamsOn(h)?teams(h):null;
   const teamOf=i=>!tm?'':tm[0].includes(i)?'<span class="tag">チームA</span>':'<span class="tag tB">チームB</span>';
   const raw=olyRaw(h),se=settle(raw);
   const chips=PO().map(k=>{const done=P().every((_,i)=>st.holes[k].s[i]!=null);const cm=carryMul(k),tc=isTieCarry(k);return `<button class="${k===h?'cur':done?'done':''} ${cm>1?'carry':''} ${tc?'tie':''}" data-act="go" data-v="${k}" aria-label="${k+1}番ホール${cm>1?'（持ち越し×'+cm+'）':''}${tc?'（引き分け）':''}">${k+1}${cm>1?`<i>×${cm}</i>`:tc?'<i>分</i>':''}</button>`}).join('');
@@ -476,7 +490,7 @@ function renderPlay(){
   if(c.vegas.on&&c.n<3)vp=`<div class="panel"><h2>ラスベガス</h2><p class="note">ラスベガスは3人か4人のときに計算します。</p></div>`;
   const setOk=H.ok===true||(H.ok!==false&&P().some((_,i)=>H.s[i]!=null));
   const isStart=h===SI(),isSecond=h===S2(),isHalf=isStart||isSecond;
-  const hasGameChoice=isHalf&&c.olyOn&&rasEnabled(),hasTeamChoice=isHalf&&rasAt(h)&&c.n===4;
+  const hasGameChoice=isHalf&&c.olyOn&&rasEnabled(),hasTeamChoice=isHalf&&teamsOn(h)&&c.n===4;
   const needCard=isStart||(isSecond&&(hasGameChoice||hasTeamChoice));
   const halfOk=!needCard||H.halfOk===true||(H.halfOk!==false&&P().some((_,i)=>H.s[i]!=null));
   const ot=st.ordTap||[],curO=H.order||teeOrder(h),nms=P();
@@ -499,13 +513,17 @@ function renderPlay(){
       <div class="seg">${[2,3,4].map(x=>`<button class="${c.n===x?'on':''}" data-act="set" data-k="n" data-v="${x}">${x}人</button>`).join('')}</div>
       <p class="note" style="margin:14px 0 6px">名前（打順・ペアの並びにも使います）</p>
       <div class="mem">${c.names.slice(0,c.n).map((nm,i)=>`<label><b>${i+1}</b><input type="text" data-k="names.${i}" value="${esc(nm)}" placeholder="${i+1}人目の名前" aria-label="${i+1}人目の名前"></label>`).join('')}</div>`;
+    const gb=(k,on,l)=>`<button class="bn ${on?'on':''}" data-act="game" data-v="${k}">${on?'✓ ':''}${l}</button>`;
+    const gameUI=`<p class="note" style="margin:14px 0 6px">やるゲーム（ラスとホールマッチはどちらか一方）</p><div class="row" style="margin-top:0">${gb('oly',c.olyOn,'オリンピック')}${gb('ras',c.vegas.on,'ラスベガス')}${gb('hm',c.hm.on,'ホールマッチ')}</div>
+      ${(c.vegas.on&&c.n<3)||(c.hm.on&&c.n<4)?`<p class="note neg">${c.hm.on&&c.n<4?'ホールマッチは4人のときだけ。':''}${c.vegas.on&&c.n<3?'ラスは3人以上のときだけ。':''}</p>`:''}`;
     halfUI=`<div class="panel hset half"><h2>ラウンドの設定</h2>
+      <a class="back" href="oly.html" style="margin:-4px 0 8px">打数を入れずに、オリの集計だけする ›</a>
       ${memUI}
       <p class="note" style="margin:14px 0 6px">スタートホール</p>
       <div class="seg">${[1,10].map(x=>`<button class="${(SI()===0?1:10)===x?'on':''}" data-act="startset" data-v="${x}">${x}番から</button>`).join('')}</div>
-      ${hasGameChoice?`<p class="note" style="margin:14px 0 6px">やるゲーム</p>${gameSeg(gkOf(h))}`:''}
-      ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">ラスのチームの決め方</p>${modeUI(sfxOf(h),true,!H.rotChosen)}${lotUI}${H.rotChosen&&rotOf(h)==='o1423'&&!(H.lot&&H.lot.kind==='order')?orderPick:''}`:''}
-      ${unchosen?`<p class="note neg" style="margin-top:12px">ラスのチームの決め方を選んでください。</p>`:''}
+      ${gameUI}
+      ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">チームの決め方（ラス・ホールマッチ共通）</p>${modeUI(sfxOf(h),true,!H.rotChosen)}${lotUI}${H.rotChosen&&rotOf(h)==='o1423'&&!(H.lot&&H.lot.kind==='order')?orderPick:''}`:''}
+      ${unchosen?`<p class="note neg" style="margin-top:12px">チームの決め方を選んでください。</p>`:''}
       <button class="btn" data-act="halfok" style="width:100%;margin-top:14px" ${unchosen?'disabled':''}>スタート</button>
       <p class="note">ここで決めたことは後半も同じになります（後半の始めに変更もできます）。</p></div>`;
   }else if(isSecond){
@@ -539,22 +557,22 @@ function renderPlay(){
 
 function renderSum(){
   const c=C(),t=totals(),names=P();
-  const ro=+c.mult.oly||0,rv=+c.mult.veg||0,oA=olyAt(0)||olyAt(9),rA=vegasOn()&&(rasAt(0)||rasAt(9));
-  const head=`<tr><th>名前</th><th>打数</th>${oA?'<th>オリ</th>':''}${rA?'<th>ラス</th>':''}<th>合計</th></tr>`;
-  const rows=names.map((nm,i)=>`<tr><td>${esc(nm)}</td><td>${t.str[i]}</td>${oA?`<td>${sg(t.set[i])}点<br><small>${sgy(t.set[i]*ro)}</small></td>`:''}${rA?`<td>${sg(t.veg[i])}点<br><small>${sgy(t.veg[i]*rv)}</small></td>`:''}<td class="big">${sgy(t.tot[i])}</td></tr>`).join('');
-  const mnote=`<p class="note">${oA?`オリ 1点＝${ro}P`:''}${oA&&rA?'・':''}${rA?`ラス 1点＝${rv}P`:''}（設定で変更できます）</p>`;
+  const ro=+c.mult.oly||0,rv=+c.mult.veg||0,oA=olyAt(0)||olyAt(9),rA=vegasOn()&&(rasAt(0)||rasAt(9)),hA=hmOn(),rh=+c.hm.pts||0,HM=hmAll();
+  const head=`<tr><th>名前</th><th>打数</th>${oA?'<th>オリ</th>':''}${rA?'<th>ラス</th>':''}${hA?'<th>ホールマッチ</th>':''}<th>合計</th></tr>`;
+  const rows=names.map((nm,i)=>`<tr><td>${esc(nm)}</td><td>${t.str[i]}</td>${oA?`<td>${sg(t.set[i])}点<br><small>${sgy(t.set[i]*ro)}</small></td>`:''}${rA?`<td>${sg(t.veg[i])}点<br><small>${sgy(t.veg[i]*rv)}</small></td>`:''}${hA?`<td>${sg(t.hm[i])}H<br><small>${sgy(t.hm[i]*rh)}</small></td>`:''}<td class="big">${sgy(t.tot[i])}</td></tr>`).join('');
+  const mnote=`<p class="note">${oA?`オリ 1点＝${ro}P`:''}${oA&&rA?'・':''}${rA?`ラス 1点＝${rv}P`:''}${hA?`${oA||rA?'・':''}ホールマッチ 1ホール＝${rh}P`:''}（設定で変更できます）</p>`;
   const hrows=st.holes.map((H,h)=>{
     const v=vegasHole(h),raw=olyRaw(h);
-    return `<tr><td>${h+1}${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td><td>${c.pars[h]}</td>${names.map((_,i)=>`<td>${H.s[i]??'–'}${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}</tr>`;
+    return `<tr><td>${h+1}${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td><td>${c.pars[h]}</td>${names.map((_,i)=>`<td>${H.s[i]??'–'}${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
   }).join('');
   const half=(a,b)=>names.map((_,i)=>st.holes.slice(a,b).reduce((s,H)=>s+(H.s[i]||0),0));
   const out=half(0,9),inn=half(9,18);
   return `<div class="panel"><h2>合計${c.course?'（'+esc(c.course)+'）':''}</h2><div class="scroll"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>${mnote}
     <p class="note">オリ精算 ＝ 自分の点×人数 − 全員の合計点（オリンピックと加点の合計）</p>
     <div class="btns"><button class="btn" data-act="copy">結果をコピー</button></div></div>
-    <div class="panel"><h2>ホール別</h2><div class="scroll"><table><thead><tr><th>H</th><th>Par</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}${vegasOn()?'<th>ラス</th>':''}</tr></thead>
-    <tbody>${hrows}<tr class="tot"><td>OUT</td><td>${c.pars.slice(0,9).reduce((a,b)=>a+b,0)}</td>${out.map(x=>`<td>${x}</td>`).join('')}${vegasOn()?'<td></td>':''}</tr>
-    <tr class="tot"><td>IN</td><td>${c.pars.slice(9).reduce((a,b)=>a+b,0)}</td>${inn.map(x=>`<td>${x}</td>`).join('')}${vegasOn()?'<td></td>':''}</tr></tbody></table></div>
+    <div class="panel"><h2>ホール別</h2><div class="scroll"><table><thead><tr><th>H</th><th>Par</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}${vegasOn()?'<th>ラス</th>':''}${hA?'<th>HM</th>':''}</tr></thead>
+    <tbody>${hrows}<tr class="tot"><td>OUT</td><td>${c.pars.slice(0,9).reduce((a,b)=>a+b,0)}</td>${out.map(x=>`<td>${x}</td>`).join('')}${vegasOn()?'<td></td>':''}${hA?'<td></td>':''}</tr>
+    <tr class="tot"><td>IN</td><td>${c.pars.slice(9).reduce((a,b)=>a+b,0)}</td>${inn.map(x=>`<td>${x}</td>`).join('')}${vegasOn()?'<td></td>':''}${hA?'<td></td>':''}</tr></tbody></table></div>
     <p class="note">打数の右上の小さい数字は、そのホールのオリンピック・加点の獲得点です。</p></div>`;
 }
 
@@ -616,6 +634,10 @@ function renderCfg(){
     <div class="f"><span>バーディーで相手の数字をひっくり返す</span><input type="checkbox" data-k="vegas.flip" ${v.flip?'checked':''}></div>
     <div class="f"><span>勝ちチームにイーグルがあれば2倍</span><input type="checkbox" data-k="vegas.eagle2" ${v.eagle2?'checked':''}></div>
     <div class="f"><span>10打以上は9打として数える</span><input type="checkbox" data-k="vegas.cap9" ${v.cap9?'checked':''}></div></div>
+  <div class="panel"><h2>ホールマッチ（チーム戦）</h2>
+    <div class="f"><span>使う（4人のとき）</span><input type="checkbox" data-k="hm.on" ${c.hm.on?'checked':''}></div>
+    <div class="f"><span>1ホール勝つごとのポイント（100きざみ）</span><div class="par"><button data-act="hmpts" data-v="-100" aria-label="100下げる">−</button><span>${c.hm.pts}P</span><button data-act="hmpts" data-v="100" aria-label="100上げる">＋</button></div></div>
+    <p class="note">チームの組み合わせはラスと同じ。2人の合計打数が少ないチームの勝ち。引き分けは次のホールへ持ち越し（次に勝ったチームが2ホール分）。18番の引き分けは0です。</p></div>
   <div class="panel"><h2>ラウンド</h2><div class="btns"><button class="btn danger" data-act="askReset">新しいラウンドを始める</button><button class="btn sub" data-act="askDefaults">設定を初期値に戻す</button></div>
   <p class="note">データはこの端末のブラウザに保存されます。</p></div>`;
 }
@@ -634,7 +656,7 @@ function copyHalf(){const c=C(),v=c.vegas,a=sfxOf(SI()),b=sfxOf(S2());c[gkOf(S2(
 function setPath(path,val){const ks=path.split('.');let o=st.cfg;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
 function resultText(){
   const t=totals(),c=C();
-  return ['ゴルフ集計 '+new Date().toLocaleDateString('ja-JP')+(c.course?' '+c.course:''),...P().map((nm,i)=>`${nm}：${t.str[i]}打`+(c.olyOn?` ／ オリ ${sgt(t.set[i])}点`:'')+(vegasOn()?` ／ ラス ${sgt(t.veg[i])}点`:'')+` ／ 合計 ${yen(t.tot[i])}`)].join('\n');
+  return ['ゴルフ集計 '+new Date().toLocaleDateString('ja-JP')+(c.course?' '+c.course:''),...P().map((nm,i)=>`${nm}：${t.str[i]}打`+(c.olyOn?` ／ オリ ${sgt(t.set[i])}点`:'')+(vegasOn()?` ／ ラス ${sgt(t.veg[i])}点`:'')+(hmOn()?` ／ ホールマッチ ${sgt(t.hm[i])}H`:'')+` ／ 合計 ${yen(t.tot[i])}`)].join('\n');
 }
 
 document.addEventListener('click',e=>{
@@ -673,6 +695,8 @@ document.addEventListener('click',e=>{
       const finish=()=>{if(kind==='order'){const o=perm();H.lot={kind,v:o};H.order=o}else{const x=1+rnd(3);H.lot={kind,v:x};c.vegas['partner'+sfxOf(st.cur)]=x}save();render();toast('くじの結果が出ました')};
       if(box&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.disabled=true;let n=0;const t=setInterval(()=>{const o=perm();box.innerHTML='<div class="order shuffling">'+o.map((i,k)=>'<span><b>'+(k+1)+'</b>'+esc(names[i])+'</span>').join('')+'</div>';if(++n>=10){clearInterval(t);finish()}},70)}else finish();
       return}
+    case 'game':{if(v==='oly')c.olyOn=!c.olyOn;else if(v==='ras'){c.vegas.on=!c.vegas.on;if(c.vegas.on)c.hm.on=false}else{c.hm.on=!c.hm.on;if(c.hm.on)c.vegas.on=false}c.gamesOut='both';c.gamesIn='both';break}
+    case 'hmpts':c.hm.pts=Math.max(100,(+c.hm.pts||0)+ +v);break;
     case 'halfok':st.ordTap=null;H.halfOk=true;if(st.cur===SI())copyHalf();st.half2edit=null;break;
     case 'half2same':copyHalf();H.halfOk=true;st.half2edit=null;st.ordTap=null;break;
     case 'half2edit':st.half2edit=st.cur;break;
@@ -712,7 +736,7 @@ document.addEventListener('change',e=>{
   let val=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;
   if(k==='vegas.partner')val=+val;
   if(/^medals\.\d+\.pts$/.test(k))val=Math.max(-99,Math.min(99,Math.round(val)||0));
-  setPath(k,val);save();
+  setPath(k,val);if(val===true&&k==='hm.on')C().vegas.on=false;if(val===true&&k==='vegas.on')C().hm.on=false;save();
   if(el.type==='checkbox')render();else laterRender();
 });
 render();
