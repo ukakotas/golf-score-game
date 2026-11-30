@@ -6,6 +6,8 @@ $k = isset($_GET['k']) ? (string)$_GET['k'] : '';
 if (hash('sha256', $k) !== '5bc95d465470122922913d8e89697fa9971ef1accf5bd1cbee4b5c5e0df53662') { header('HTTP/1.0 404 Not Found'); exit('Not Found'); }
 date_default_timezone_set('Asia/Tokyo');
 $file = dirname(dirname(dirname(__FILE__))) . '/nigiri-data/counts.json';
+setcookie('nigiri_me', '1', time() + 3650 * 86400, '/');
+if (isset($_POST['reset']) && $_POST['reset'] === '1') { if (is_file($file)) { file_put_contents($file, '{}'); } header('Location: stats.php?k=' . rawurlencode($k)); exit; }
 $data = is_file($file) ? json_decode(file_get_contents($file), true) : array();
 if (!is_array($data)) { $data = array(); }
 krsort($data);
@@ -40,5 +42,7 @@ p{font-size:12px;color:#4a5550}
 <?php endforeach; ?>
 <?php if (!$data): ?><tr><td colspan="6" style="text-align:center">まだ記録がありません</td></tr><?php endif; ?>
 </tbody></table>
+<p>このページを開いた端末（佐藤さんのスマホやパソコン）は、回数に入りません。使っている端末ごとに一度このページを開いておいてください。</p>
+<form method="post" onsubmit="return confirm('回数をすべて0に戻しますか？')"><input type="hidden" name="reset" value="1"><button style="margin-top:6px;padding:8px 14px;border:1.5px solid #0b0f0d;border-radius:10px;background:#fff;font:inherit;font-size:13px">回数を0に戻す</button></form>
 <p>「人数」はその日に使ったスマホの台数（だいたいの人数）です。同じ人が何度開いても1人と数えます。名前や場所などは記録していません。</p>
 </main></body></html>

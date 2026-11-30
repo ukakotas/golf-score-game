@@ -1,6 +1,7 @@
 <?php
 // 握り計算：利用回数のカウント（古いPHPでも動く書き方）
 header('Cache-Control: no-store');
+if (isset($_COOKIE['nigiri_me']) && $_COOKIE['nigiri_me'] === '1') { exit; }
 $allowed = array('view', 'start', 'cont', 'oly');
 $e = isset($_GET['e']) ? $_GET['e'] : '';
 if (!in_array($e, $allowed, true)) { exit; }
