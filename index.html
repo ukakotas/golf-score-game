@@ -325,15 +325,13 @@ function teamPanel(h){
   let tedit='';
   if(C().n===4&&!kept){
     if(st.teamEdit===h){
-      const pt=partnerOf(h);
-      tedit=`<div class="tedit"><p class="note" style="margin:0 0 6px">${h+1}番ホールからのチームの決め方</p>
-        <div class="seg">${ROT.map(r=>`<button class="${rot===r[0]?'on':''}" data-act="hrot" data-v="${r[0]}">${r[1]}</button>`).join('')}</div>
-        ${rot==='fixed'?`<p class="note" style="margin:10px 0 6px">${esc(names[0])}と組む人</p><div class="seg">${[1,2,3].map(x=>`<button class="${pt===x?'on':''}" data-act="hpart" data-v="${x}">${esc(names[x])}</button>`).join('')}</div>`:''}
-        <div class="row"><button class="bn" data-act="tedone">閉じる</button>${H.rotFrom?'<button class="bn" data-act="trevert">この変更を取り消す</button>':''}</div>
-        <p class="note">このホールから${h<9?'9番':'18番'}まで（途中でまた変えるまで）この決め方になります。</p></div>`;
-    }else tedit=`<div class="row"><button class="bn" data-act="tedit">${h+1}番からチームを変える</button></div>`;
+      const curKey=tm?JSON.stringify(tm):'';
+      tedit=`<div class="tedit"><p class="note" style="margin:0 0 8px">${h+1}番からのペアをタップ</p>
+        <div class="opts">${[1,2,3].map(x=>{const t=PAIRS[x-1];const on=JSON.stringify(t)===curKey&&H.rotFrom;return `<button class="opt ${on?'on':''}" data-act="hpart" data-v="${x}"><b>${t[0].map(i=>esc(names[i])).join('・')}　vs　${t[1].map(i=>esc(names[i])).join('・')}</b></button>`}).join('')}</div>
+        <div class="row">${H.rotFrom?'<button class="bn" data-act="trevert">元に戻す</button>':''}<button class="bn" data-act="tedone">やめる</button></div></div>`;
+    }else tedit=`<div class="row"><button class="bn" data-act="tedit">ペアを変える</button>${H.rotFrom?`<span class="note cbadge" style="align-self:center">${h+1}番からペア変更</span>`:''}</div>`;
   }
-  const chg=H.rotFrom&&C().n===4?`<span class="cbadge" style="font-size:13px">（${h+1}番から変更）</span>`:'';
+  const chg='';
   return `<div class="panel"><h2>ラスベガス（${C().n===3?(v.m3==='ghost'?'3人・ゴースト':'3人・1人対2人')+(v.who3==='pick'?'':'・毎ホール交代'):'チーム：'+lab[1]}）${chg}</h2>${head}${body}${show}${tedit}${live}</div>`;
 }
 const c10UI=h=>{if(h!==8||C().vegas.tie==='none'||!rasAt(9))return '';const r=vegasHole(8);if(!r||r.win>=0)return '';const c=st.holes[8].c10||'yes';return `<p class="note" style="margin-top:8px">9番が引き分け：持ち越しをどうしますか？</p><div class="seg"><button class="${c==='yes'?'on':''}" data-act="c10" data-v="yes">10番へ持ち越す</button><button class="${c==='no'?'on':''}" data-act="c10" data-v="no">9番で終わり</button></div>`};
@@ -588,7 +586,7 @@ document.addEventListener('click',e=>{
     case 'tedit':st.teamEdit=st.cur;break;
     case 'tedone':st.teamEdit=null;break;
     case 'hrot':H.rotFrom={rot:v,partner:(H.rotFrom&&H.rotFrom.partner)||1};break;
-    case 'hpart':H.rotFrom={rot:'fixed',partner:+v};break;
+    case 'hpart':H.rotFrom={rot:'fixed',partner:+v};st.teamEdit=null;break;
     case 'trevert':delete H.rotFrom;st.teamEdit=null;break;
     case 'halfok':st.ordTap=null;H.halfOk=true;break;
     case 'halfedit':H.halfOk=false;H.ok=false;break;
