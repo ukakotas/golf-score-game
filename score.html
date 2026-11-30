@@ -530,6 +530,7 @@ function renderPlay(){
       <div class="seg">${[2,3,4].map(x=>`<button class="${c.n===x?'on':''}" data-act="set" data-k="n" data-v="${x}">${x}人</button>`).join('')}</div>
       <p class="note" style="margin:14px 0 6px">名前（打順・ペアの並びにも使います）</p>
       <div class="mem">${c.names.slice(0,c.n).map((nm,i)=>`<label><b>${i+1}</b><input type="text" data-k="names.${i}" value="${esc(nm)}" placeholder="${i+1}人目の名前" aria-label="${i+1}人目の名前"></label>`).join('')}</div>`;
+    const regUI=`<div class="row"><button class="bn mini" data-act="regtog">${st.regOpen?'▲':'▼'} オリンピックレギュレーション</button></div>${st.regOpen?`<div class="tedit"><p class="note" style="margin:0 0 6px">タップで使う／使わない、−＋で点数</p>${c.bonuses.map((b,i)=>`<div class="f"><button class="bn ${b.on!==false?'on':''} ${+b.pts<0&&b.on!==false?'neg-b':''}" data-act="regon" data-v="${i}">${b.on!==false?'✓ ':''}${esc(b.name)}</button><div class="par pstep"><button data-act="bpts" data-v="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${+b.pts<0?'neg':''}">${sgt(+b.pts)}</span><button data-act="bpts" data-v="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`).join('')}<p class="note">ニアピンはショート、ドラコンはロングだけに出ます。メダルの点数は「設定」タブで変えられます。</p></div>`:''}`;
     const gb=(k,on,l)=>`<button class="bn ${on?'on':''}" data-act="game" data-v="${k}">${on?'✓ ':''}${l}</button>`;
     const gameUI=`<p class="note" style="margin:14px 0 6px">やるゲーム（ラスとホールマッチはどちらか一方）</p><div class="row" style="margin-top:0">${gb('oly',c.olyOn,'オリンピック')}${gb('ras',c.vegas.on,'ラスベガス')}${gb('hm',c.hm.on,'ホールマッチ')}</div>
       ${(c.vegas.on&&c.n<3)||(c.hm.on&&c.n<4)?`<p class="note neg">${c.hm.on&&c.n<4?'ホールマッチは4人のときだけ。':''}${c.vegas.on&&c.n<3?'ラスは3人以上のときだけ。':''}</p>`:''}`;
@@ -538,6 +539,7 @@ function renderPlay(){
       <p class="note" style="margin:14px 0 6px">スタートホール</p>
       <div class="seg">${[1,10].map(x=>`<button class="${(SI()===0?1:10)===x?'on':''}" data-act="startset" data-v="${x}">${x}番から</button>`).join('')}</div>
       ${gameUI}
+      ${c.olyOn?regUI:''}
       ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">チームの決め方（ラス・ホールマッチ共通）</p>${modeUI(sfxOf(h),true,!H.rotChosen)}${lotUI}${H.rotChosen&&rotOf(h)==='o1423'&&!(H.lot&&H.lot.kind==='order')?orderPick:''}`:''}
       ${unchosen?`<p class="note neg" style="margin-top:12px">チームの決め方を選んでください。</p>`:''}
       <button class="btn" data-act="halfok" style="width:100%;margin-top:14px" ${unchosen?'disabled':''}>スタート</button>
@@ -719,6 +721,8 @@ document.addEventListener('click',e=>{
       if(on)c.play[hi][v]=false;else{if(!gGet(v)){gSet(v,true);c.play[o][v]=false}c.play[hi][v]=true;const x=v==='ras'?'hm':v==='hm'?'ras':null;if(x)c.play[hi][x]=false}
       c.gamesOut='both';c.gamesIn='both';break}
     case 'hmxd':H.hmx=Math.min(10,Math.max(1,hmxOf(st.cur)+ +v));break;
+    case 'regtog':st.regOpen=!st.regOpen;break;
+    case 'regon':{const b=c.bonuses[+v];if(b)b.on=b.on===false;break}
     case 'hmpts':c.hm.pts=Math.max(100,(+c.hm.pts||0)+ +v);break;
     case 'halfok':st.ordTap=null;H.halfOk=true;if(st.cur===SI())copyHalf();st.half2edit=null;break;
     case 'half2same':copyHalf();H.halfOk=true;st.half2edit=null;st.ordTap=null;break;
