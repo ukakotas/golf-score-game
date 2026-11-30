@@ -148,6 +148,8 @@ h3.sub{font-size:14px;margin:16px 0 4px;font-weight:900}
 .hset.cdone{border:2px solid #e8590c;background:#fff7f0}
 .panel.half{box-shadow:0 4px 0 #0b0f0d;background:#fffbe6}
 .panel.half .seg{display:flex}.panel.half .seg button{flex:1;min-height:48px}
+.tedit{margin-top:12px;padding:12px;border-radius:14px;background:#fffbe6;border:2px dashed #0b0f0d}
+.tedit .seg{display:flex}.tedit .seg button{flex:1}
 .dlg{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
 .dlg>div{background:var(--card);border-radius:18px;padding:20px;max-width:360px;width:100%}
 .dlg p{margin:0 0 6px;font-weight:700}
@@ -276,8 +278,9 @@ function teeOrder(h){
   }
   return o;
 }
-const rotOf=h=>{const v=C().vegas;return (h>=9?v.rotIn:v.rot)||'fixed'};
-const partnerOf=h=>{const v=C().vegas;return +(h>=9?v.partnerIn:v.partner)||1};
+const ovAt=h=>{for(let k=h;k>=(h>=9?9:0);k--){const o=st.holes[k].rotFrom;if(o&&o.rot)return o}return null};
+const rotOf=h=>{const o=ovAt(h);if(o)return o.rot;const v=C().vegas;return (h>=9?v.rotIn:v.rot)||'fixed'};
+const partnerOf=h=>{const o=ovAt(h);if(o&&o.rot==='fixed')return +o.partner||1;const v=C().vegas;return +(h>=9?v.partnerIn:v.partner)||1};
 function modeUI(sfx,compact){
   const c=C(),v=c.vegas,rot=v['rot'+sfx]||'fixed',pt=+v['partner'+sfx]||1,k='vegas.rot'+sfx;
   const list=compact?`<div class="seg">${ROT.map(r=>`<button class="${rot===r[0]?'on':''}" data-act="set" data-k="${k}" data-v="${r[0]}">${r[1]}</button>`).join('')}</div>`
@@ -319,7 +322,19 @@ function teamPanel(h){
   const vr=vegasHole(h),pd=vegasAll().pend[h]||0;
   const carryNote=!vr&&pd&&C().vegas.tie!=='none'?`<p class="note neg">前のホールから持ち越し中（このホールは×${C().vegas.tie==='double'?2**pd:1+pd}）</p>`:'';
   const live=!tm?'<p class="note">↑ チームを決めてください。</p>':vr?`<div class="live"><span>A <b>${vr.info[0].num}</b></span><span>B <b>${vr.info[1].num}</b></span><span class="lr">${resTxt(vr)}</span></div>${c10UI(h)}`:`${carryNote}<p class="note">下で${C().n}人の打数を入れると、ここに自動で計算結果が出ます。</p>`;
-  return `<div class="panel"><h2>ラスベガス（${C().n===3?(v.m3==='ghost'?'3人・ゴースト':'3人・1人対2人')+(v.who3==='pick'?'':'・毎ホール交代'):'チーム：'+lab[1]}）</h2>${head}${body}${show}${live}</div>`;
+  let tedit='';
+  if(C().n===4&&!kept){
+    if(st.teamEdit===h){
+      const pt=partnerOf(h);
+      tedit=`<div class="tedit"><p class="note" style="margin:0 0 6px">${h+1}番ホールからのチームの決め方</p>
+        <div class="seg">${ROT.map(r=>`<button class="${rot===r[0]?'on':''}" data-act="hrot" data-v="${r[0]}">${r[1]}</button>`).join('')}</div>
+        ${rot==='fixed'?`<p class="note" style="margin:10px 0 6px">${esc(names[0])}と組む人</p><div class="seg">${[1,2,3].map(x=>`<button class="${pt===x?'on':''}" data-act="hpart" data-v="${x}">${esc(names[x])}</button>`).join('')}</div>`:''}
+        <div class="row"><button class="bn" data-act="tedone">閉じる</button>${H.rotFrom?'<button class="bn" data-act="trevert">この変更を取り消す</button>':''}</div>
+        <p class="note">このホールから${h<9?'9番':'18番'}まで（途中でまた変えるまで）この決め方になります。</p></div>`;
+    }else tedit=`<div class="row"><button class="bn" data-act="tedit">${h+1}番からチームを変える</button></div>`;
+  }
+  const chg=H.rotFrom&&C().n===4?`<span class="cbadge" style="font-size:13px">（${h+1}番から変更）</span>`:'';
+  return `<div class="panel"><h2>ラスベガス（${C().n===3?(v.m3==='ghost'?'3人・ゴースト':'3人・1人対2人')+(v.who3==='pick'?'':'・毎ホール交代'):'チーム：'+lab[1]}）${chg}</h2>${head}${body}${show}${tedit}${live}</div>`;
 }
 const c10UI=h=>{if(h!==8||C().vegas.tie==='none'||!rasAt(9))return '';const r=vegasHole(8);if(!r||r.win>=0)return '';const c=st.holes[8].c10||'yes';return `<p class="note" style="margin-top:8px">9番が引き分け：持ち越しをどうしますか？</p><div class="seg"><button class="${c==='yes'?'on':''}" data-act="c10" data-v="yes">10番へ持ち越す</button><button class="${c==='no'?'on':''}" data-act="c10" data-v="no">9番で終わり</button></div>`};
 const carryMul=h=>{if(!vegasOn()||!rasAt(h)||C().vegas.tie==='none')return 1;const pd=vegasAll().pend[h]||0;if(!pd)return 1;if(!vegasHole(h)&&!(h>0&&isTieCarry(h-1)))return 1;return C().vegas.tie==='double'?2**pd:1+pd};
@@ -551,7 +566,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act,v=el.dataset.v,p=+el.dataset.p,c=C(),H=st.holes[st.cur],par=c.pars[st.cur];
   switch(a){
     case 'tab':st.tab=v;window.scrollTo(0,0);break;
-    case 'go':{const k=+v;if(k<0||k>17)return;st.cur=k;st.ordTap=null;window.scrollTo(0,0);break}
+    case 'go':{const k=+v;if(k<0||k>17)return;st.cur=k;st.ordTap=null;st.teamEdit=null;window.scrollTo(0,0);break}
     case 'par':c.pars[st.cur]=Math.min(5,Math.max(3,par+ +v));break;
     case 'cyclePar':c.pars[+v]=c.pars[+v]>=5?3:c.pars[+v]+1;break;
     case 'parset':c.pars[st.cur]=+v;break;
@@ -570,6 +585,11 @@ document.addEventListener('click',e=>{
     case 'omdef':c.omDef=Math.min(99,Math.max(1,(+c.omDef||1)+ +v));break;
     case 'omd':H.om=Math.min(99,Math.max(1,omOf(H)+ +v));break;
     case 'ordTap2':{if(!st.ordTap)st.ordTap=[];if(!st.ordTap.includes(p))st.ordTap.push(p);if(st.ordTap.length===4){H.order=st.ordTap;st.ordTap=null}break}
+    case 'tedit':st.teamEdit=st.cur;break;
+    case 'tedone':st.teamEdit=null;break;
+    case 'hrot':H.rotFrom={rot:v,partner:(H.rotFrom&&H.rotFrom.partner)||1};break;
+    case 'hpart':H.rotFrom={rot:'fixed',partner:+v};break;
+    case 'trevert':delete H.rotFrom;st.teamEdit=null;break;
     case 'halfok':st.ordTap=null;H.halfOk=true;break;
     case 'halfedit':H.halfOk=false;H.ok=false;break;
     case 'hok':H.ok=true;if(H.om==null)H.om=omOf(H);break;
