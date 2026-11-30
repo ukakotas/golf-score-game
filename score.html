@@ -309,7 +309,7 @@ let st=load();
 try{const q=new URLSearchParams(location.search);if(q.has('g')){const g=q.get('g').split(','),c=st.cfg;
   c.olyOn=g.includes('oly');c.vegas.on=g.includes('ras');c.hm.on=g.includes('hm')&&!c.vegas.on;c.gamesOut='both';c.gamesIn='both';{const x={oly:c.olyOn,ras:c.vegas.on,hm:c.hm.on};c.play={0:Object.assign({},x),1:Object.assign({},x)}}
   if(q.has('np')||q.has('dr')){(c.bonuses||[]).forEach(b=>{if(b.id==='near'&&q.has('np'))b.on=q.get('np')==='1';if(b.id==='dora'&&q.has('dr'))b.on=q.get('dr')==='1'})}
-  if(q.get('new')==='1'){st.holes=blankHoles();st.cur=SI0(c)}st.tab='play';
+  if(q.get('new')==='1'){st.holes=blankHoles();st.cur=SI0(c);try{let u=localStorage.getItem('nigiri.uid');if(!u){u=Math.random().toString(36).slice(2,14);localStorage.setItem('nigiri.uid',u)}if(location.protocol==='https:'&&!/github\.io$/.test(location.hostname))fetch('count.php?e=start&u='+u,{keepalive:true,cache:'no-store'}).catch(()=>{})}catch(e){}}st.tab='play';
   history.replaceState(null,'',location.pathname)}}catch(e){}
 function SI0(c){return c.start===10?9:0}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg:st.cfg,holes:st.holes,cur:st.cur,tab:st.tab}))}catch(e){}};

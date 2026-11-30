@@ -140,6 +140,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&dlg&&document.querySelector('.dlg [data-act=ok]'))document.querySelector('.dlg [data-act=ok]').click()});
 document.addEventListener('change',e=>{const el=e.target;if(el.classList.contains('nm')){st.names[+el.dataset.i]=el.value;save()}});
 render();
+try{let u=localStorage.getItem('nigiri.uid');if(!u){u=Math.random().toString(36).slice(2,14);localStorage.setItem('nigiri.uid',u)}if(location.protocol==='https:'&&!/github\.io$/.test(location.hostname))fetch('count.php?e=oly&u='+u,{keepalive:true,cache:'no-store'}).catch(()=>{})}catch(e){}
 addEventListener('resize',()=>{const el=document.getElementById('money');if(el)fit(el)});
 }
 </script>
