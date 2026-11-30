@@ -16,7 +16,8 @@
 body{margin:0;background:#f2f7f4;color:var(--ink);font:17px/1.4 "M PLUS Rounded 1c",-apple-system,"Hiragino Sans",system-ui,sans-serif;font-weight:500;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;padding:0}
-header{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:baseline;justify-content:space-between}
+header{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.home{flex:none;font-size:13px;font-weight:700;color:#fff;text-decoration:none;border:1.5px solid #ffffffb0;border-radius:999px;padding:5px 12px}
 header h1{margin:0;font-size:19px;font-weight:800}
 header .date{font-size:14px;font-weight:700;opacity:.9}
 main{max-width:560px;margin:0 auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 24px)}
@@ -62,7 +63,7 @@ main{max-width:560px;margin:0 auto;padding:12px 14px calc(env(safe-area-inset-bo
 </style>
 </head>
 <body>
-<header><h1>オリンピック集計</h1><span class="date" id="date"></span></header>
+<header><div><h1>オリンピック集計</h1><span class="date" id="date"></span></div><a class="home" href="./">‹ 最初の画面</a></header>
 <main id="app"></main>
 <div id="layer"></div>
 <script>
@@ -86,7 +87,7 @@ function render(){
     <span class="rl">1点<button class="rate" data-act="rate">${st.rate}P</button></span><button class="renew" data-act="renew">リセット</button></div></div>
   <div class="grid" style="--n:${n}" id="money">${moneyHtml()}</div>
   <div class="wrap" style="--n:${n}"><div class="band"></div><div class="cols">${Array.from({length:n},(_,i)=>`<div class="wheel" data-i="${i}" aria-label="${i+1}人目の点数">${items}</div>`).join('')}</div></div>
-  <p class="hint">回して点数を合わせる。黄色の数字をタップすると直接入力（-999〜999）</p><p class="hint"><a href="./" style="color:inherit;font-weight:700">‹ 最初の画面に戻る</a></p>`;
+  <p class="hint">回して点数を合わせる。黄色の数字をタップすると直接入力（-999〜999）</p>`;
   fit(document.getElementById('money'));
   document.querySelectorAll('.wheel').forEach(w=>{const i=+w.dataset.i;w.scrollTop=(st.pts[i]+MAX)*H();bindWheel(w,i)});
   renderDlg();

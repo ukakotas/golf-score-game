@@ -219,6 +219,8 @@ input[type=checkbox]{accent-color:#00a04a}
 .mem label{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:center}
 .mem b{width:32px;height:32px;border-radius:50%;background:#0b0f0d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
 .mem input[type=text]{border:2px solid #0b0f0d;border-radius:12px;background:#fff;font-weight:700}
+header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home{flex:none;font-size:13px;font-weight:700;color:#fff;text-decoration:none;border:1.5px solid #ffffffb0;border-radius:999px;padding:5px 12px;min-height:32px;display:inline-flex;align-items:center}
 .chg{font:inherit;font-size:12px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:6px 4px;margin-left:2px;min-height:32px}
 .md,.bn{border-width:1.5px;box-shadow:none;min-height:42px}
 .bn.on,.md.on{box-shadow:none}
@@ -228,7 +230,7 @@ input[type=checkbox]{accent-color:#00a04a}
 </style>
 </head>
 <body>
-<header><h1>ゴルフ スコアゲーム</h1>
+<header><h1><span>ゴルフ スコアゲーム</span><a class="home" href="./">‹ 最初の画面</a></h1>
 <nav><button data-act="tab" data-v="play">入力</button><button data-act="tab" data-v="sum">集計</button><button data-act="tab" data-v="cfg">設定</button></nav></header>
 <main id="app"></main>
 <div id="layer"></div>
@@ -531,7 +533,6 @@ function renderPlay(){
     const gameUI=`<p class="note" style="margin:14px 0 6px">やるゲーム（ラスとホールマッチはどちらか一方）</p><div class="row" style="margin-top:0">${gb('oly',c.olyOn,'オリンピック')}${gb('ras',c.vegas.on,'ラスベガス')}${gb('hm',c.hm.on,'ホールマッチ')}</div>
       ${(c.vegas.on&&c.n<3)||(c.hm.on&&c.n<4)?`<p class="note neg">${c.hm.on&&c.n<4?'ホールマッチは4人のときだけ。':''}${c.vegas.on&&c.n<3?'ラスは3人以上のときだけ。':''}</p>`:''}`;
     halfUI=`<div class="panel hset half"><h2>ラウンドの設定</h2>
-      <a class="back" href="./" style="margin:-4px 0 8px">‹ 最初の画面に戻る</a>
       ${memUI}
       <p class="note" style="margin:14px 0 6px">スタートホール</p>
       <div class="seg">${[1,10].map(x=>`<button class="${(SI()===0?1:10)===x?'on':''}" data-act="startset" data-v="${x}">${x}番から</button>`).join('')}</div>
