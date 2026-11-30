@@ -15,3 +15,18 @@
 ## ファイル
 - `index.html` … アプリ本体（1ファイル）
 - `manifest.webmanifest`, `sw.js`, `icons/` … ホーム画面追加・オフライン用
+
+## 自社のVPSに置く（さくらのVPS など。Ubuntu + nginx）
+1. ドメインの DNS で、使うアドレス（例：`golf.example.jp`）をVPSのIPアドレスに向ける（A レコード）
+2. サーバーにログインして、次の2行を実行する（`--domain` と `--email` は自分のものに置き換える）
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ukakotas/golf-score-game/main/infra/setup-vps.sh -o setup-vps.sh
+sudo bash setup-vps.sh --domain golf.example.jp --email you@example.jp
+```
+
+3. `https://golf.example.jp/` を開いて確認する
+4. 以降、GitHub を更新したら、サーバーで `sudo golf-deploy` を実行すると最新になる
+
+スクリプトがすること：アプリの取得（`/var/www/golf-score-game`）→ nginx の設定 → HTTPS 証明書（自動更新）→ 更新コマンド `golf-deploy` の用意。
+同じサーバーで動いている他のサイト（CMS など）の設定には触りません。
