@@ -13,6 +13,7 @@ if (!is_array($data)) { $data = array(); }
 $seen = (isset($data['_seen']) && is_array($data['_seen'])) ? count($data['_seen']) : 0;
 unset($data['_seen']);
 foreach ($data as $dd => $d) { if (!is_array($d)) { unset($data[$dd]); } }
+if (!$seen) { $all = array(); foreach ($data as $d) { if (isset($d['people'])) { foreach ($d['people'] as $ph) { $all[$ph] = 1; } } } $seen = count($all); }
 krsort($data);
 $tot = array('view' => 0, 'start' => 0, 'cont' => 0, 'oly' => 0);
 foreach ($data as $d) { foreach ($tot as $kk => $v) { $tot[$kk] += isset($d[$kk]) ? $d[$kk] : 0; } }
