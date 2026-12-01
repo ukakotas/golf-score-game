@@ -256,6 +256,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cpick #cres .opts{margin-top:8px}.creg{margin-top:10px;padding:12px;border:2px dashed #00a04a;border-radius:14px;background:#fff}.creg p{margin:0 0 6px}.creg .pars{margin:8px 0}
 .gridreg{margin:-4px 0 10px}.gridreg .tedit{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px;margin-top:8px}
 .gtab .esv.tA{background:#dff3e6}.gtab .esv.tB{background:#fff1bf}.tg{display:inline-block;font-size:10px;line-height:1;padding:2px 4px;border-radius:5px;margin-right:3px;color:#fff;font-weight:800;vertical-align:1px}.tg.tA{background:#00843d}.tg.tB{background:#d4a017}
+.gtab .gv{display:block;font-size:12px;font-weight:700;line-height:1.1;margin-top:2px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -615,9 +616,9 @@ function renderPlay1(){
 
 function holeRows(grid){
   const c=C(),names=P(),hA=hmOn(),HM=hmAll();
-  return (grid?PO():[...Array(18).keys()]).map(h=>{const H=st.holes[h];const tm=grid&&C().n===4&&teamsOn(h)?teams(h):null;const tl=i=>!tm?'':tm[0].includes(i)?'A':'B';
+  return (grid?PO():[...Array(18).keys()]).map(h=>{const H=st.holes[h];const tm=grid&&C().n===4&&teamsOn(h)?teams(h):null;const tl=i=>!tm?'':tm[0].includes(i)?'A':'B';const vv=grid?vegasHole(h):null,hh=grid?HM[h]:null;const gvx=i=>grid&&vv&&vv.win<0?`<small class="gv" style="color:#b8860b">ラス ${vv.carryOut?'持越':'±0'}</small>`:grid&&vv&&vv.win>=0?`<small class="gv">ラス ${sg(vv.pts[i])}</small>`:grid&&hh&&hh.win>=0?`<small class="gv">HM ${sg(hh.pts[i])}</small>`:'';
     const v=vegasHole(h),raw=olyRaw(h);
-    return `<tr class="hrow"><td class="hno" data-act="${grid?'goHole':'goEdit'}" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td>${grid?`<td class="ecell" data-act="gpar" data-v="${h}"><span class="esv">${c.pars[h]}</span></td>`:`<td>${c.pars[h]}</td>`}${names.map((_,i)=>`<td class="ecell" data-act="${grid?'gcell':'sed'}" data-v="${h}" data-p="${i}">${grid&&olyAt(h)?`<span class="esv gpt ${tl(i)?'t'+tl(i):''} ${H.s[i]==null?'emp':raw[i]<0?'neg':raw[i]>0?'pos':''}">${H.s[i]==null?'–':sg(raw[i])}</span><small class="gs">${tl(i)?`<b class="tg t${tl(i)}">${tl(i)}</b>`:''}${H.s[i]!=null?H.s[i]+'打':''}</small>`:grid&&tl(i)?`<span class="esv t${tl(i)} ${H.s[i]==null?'emp':''}">${H.s[i]??'–'}</span><small class="gs"><b class="tg t${tl(i)}">${tl(i)}</b></small>`:`<span class="esv ${H.s[i]==null?'emp':''}">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}`}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
+    return `<tr class="hrow"><td class="hno" data-act="${grid?'goHole':'goEdit'}" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td>${grid?`<td class="ecell" data-act="gpar" data-v="${h}"><span class="esv">${c.pars[h]}</span></td>`:`<td>${c.pars[h]}</td>`}${names.map((_,i)=>`<td class="ecell" data-act="${grid?'gcell':'sed'}" data-v="${h}" data-p="${i}">${grid&&olyAt(h)?`<span class="esv gpt ${tl(i)?'t'+tl(i):''} ${H.s[i]==null?'emp':raw[i]<0?'neg':raw[i]>0?'pos':''}">${H.s[i]==null?'–':sg(raw[i])}</span><small class="gs">${tl(i)?`<b class="tg t${tl(i)}">${tl(i)}</b>`:''}${H.s[i]!=null?H.s[i]+'打':''}</small>${gvx(i)}`:grid&&tl(i)?`<span class="esv t${tl(i)} ${H.s[i]==null?'emp':''}">${H.s[i]??'–'}</span><small class="gs"><b class="tg t${tl(i)}">${tl(i)}</b></small>${gvx(i)}`:`<span class="esv ${H.s[i]==null?'emp':''}">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}`}</td>`).join('')}${vegasOn()&&!grid?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA&&!grid?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
   }).join('');
 }
 const startDone=()=>{const H0=st.holes[SI()];return H0.halfOk===true||(H0.halfOk!==false&&P().some((_,i)=>H0.s[i]!=null))};
@@ -630,12 +631,12 @@ function renderGrid(){
   const sumStr=(a,b)=>names.map((_,i)=>o.slice(a,b).reduce((x,h)=>x+(st.holes[h].s[i]||0),0));
   const f=sumStr(0,9),l=sumStr(9,18),lab=SI()===0?['OUT','IN']:['IN','OUT'];
   const parSum=(a,b)=>o.slice(a,b).reduce((x,h)=>x+c.pars[h],0);
-  const ex=`${vegasOn()?'<td></td>':''}${hA?'<td></td>':''}`;
+  const ex='';
   const tops=names.map((nm,i)=>`<div class="gtot"><span>${esc(nm)}</span><b class="${t.tot[i]<0?'neg':t.tot[i]>0?'pos':''}">${sgy(t.tot[i])}</b><em>${t.str[i]||0}打</em></div>`).join('');
   const rows=holeRows(true).split('</tr>');
   const half1=rows.slice(0,9).join('</tr>')+'</tr>',half2=rows.slice(9,18).join('</tr>')+'</tr>';
   return `${modeBar()}${c.olyOn?`<div class="gridreg">${regUIHtml(c)}</div>`:''}<div class="panel gridp"><div class="gtots">${tops}</div>
-    <div class="scroll"><table class="gtab"><thead><tr><th>H</th><th>Par</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}${vegasOn()?'<th>ラス</th>':''}${hA?'<th>HM</th>':''}</tr></thead>
+    <div class="scroll"><table class="gtab"><thead><tr><th>H</th><th>Par</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead>
     <tbody>${half1}<tr class="tot"><td>${lab[0]}</td><td>${parSum(0,9)}</td>${f.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr>${half2}<tr class="tot"><td>${lab[1]}</td><td>${parSum(9,18)}</td>${l.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr></tbody></table></div>
     ${vegasOn()||hmOn()?'<p class="note"><b class="tg tA">A</b><b class="tg tB">B</b> はそのホールのラス・ホールマッチのチームです（緑がA、黄色がB）。</p>':''}<p class="note">打数の欄をタップすると、打数・メダル・加点を入れる画面が出ます。Parはタップで3→4→5と変わります。ホール番号をタップすると、そのホールの「1ホールずつ入力」に移ります（ラスのペアやホールマッチ倍率を変えるとき）。</p></div>`;
 }
