@@ -1,5 +1,5 @@
 // オフラインでも開けるようにするためのキャッシュ
-const CACHE = 'golf-score-v43';
+const CACHE = 'golf-score-v44';
 const FILES = ['./', './index.html', './score.html', './oly.html', './qr.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
 
 self.addEventListener('install', e => {
