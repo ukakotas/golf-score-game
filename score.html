@@ -242,6 +242,10 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .shd .btns{display:flex;gap:8px;margin-top:12px}.shst{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;margin:6px 0 0!important}
 .shstop{display:block;margin:14px auto 0;background:none;color:var(--mute);font-size:12px;text-decoration:underline}
 .hrow{cursor:pointer}.hrow:active td{background:#e3f5ea}.pen{font-size:10px;color:#00843d;margin-left:2px;vertical-align:1px}
+.ecell{cursor:pointer}.ecell .esv{display:inline-block;min-width:14px;padding:0 1px;border-bottom:2px dotted #9bb8a8}.hno{cursor:pointer;white-space:nowrap}
+.sedbox p{font-weight:700;margin:0 0 10px}.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sbtn{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:6px 0;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.sbtn b{font-size:20px}.sbtn small{font-size:10px;color:var(--mute)}.sbtn.par{background:#f3faf5}.sbtn.on{background:#00a04a;color:#fff}.sbtn.on small{color:#e3f5ea}
 </style>
 </head>
 <body>
@@ -606,7 +610,7 @@ function renderSum(){
   const mnote=`<p class="note">${oA?`オリ 1点＝${ro}P`:''}${oA&&rA?'・':''}${rA?`ラス 1点＝${rv}P`:''}${hA?`${oA||rA?'・':''}ホールマッチ 1ホール＝${rh}P`:''}（設定で変更できます）</p>`;
   const hrows=st.holes.map((H,h)=>{
     const v=vegasHole(h),raw=olyRaw(h);
-    return `<tr class="hrow" data-act="goEdit" data-v="${h}"><td>${h+1}<span class="pen">✎</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td><td>${c.pars[h]}</td>${names.map((_,i)=>`<td>${H.s[i]??'–'}${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
+    return `<tr class="hrow"><td class="hno" data-act="goEdit" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td><td>${c.pars[h]}</td>${names.map((_,i)=>`<td class="ecell" data-act="sed" data-v="${h}" data-p="${i}"><span class="esv">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
   }).join('');
   const half=(a,b)=>names.map((_,i)=>st.holes.slice(a,b).reduce((s,H)=>s+(H.s[i]||0),0));
   const out=half(0,9),inn=half(9,18);
@@ -616,7 +620,7 @@ function renderSum(){
     <div class="panel"><h2>ホール別</h2><div class="scroll"><table><thead><tr><th>H</th><th>Par</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}${vegasOn()?'<th>ラス</th>':''}${hA?'<th>HM</th>':''}</tr></thead>
     <tbody>${hrows}<tr class="tot"><td>OUT</td><td>${c.pars.slice(0,9).reduce((a,b)=>a+b,0)}</td>${out.map(x=>`<td>${x}</td>`).join('')}${vegasOn()?'<td></td>':''}${hA?'<td></td>':''}</tr>
     <tr class="tot"><td>IN</td><td>${c.pars.slice(9).reduce((a,b)=>a+b,0)}</td>${inn.map(x=>`<td>${x}</td>`).join('')}${vegasOn()?'<td></td>':''}${hA?'<td></td>':''}</tr></tbody></table></div>
-    <p class="note">ホールの行をタップすると、そのホールの入力画面に移って直せます。打数の右上の小さい数字は、そのホールのオリンピック・加点の獲得点です。</p></div>`;
+    <p class="note">打数をタップすると、その場で打数を直せます。メダルや加点を直すときは、左のホール番号をタップすると、そのホールの入力画面に移ります。打数の右上の小さい数字は、そのホールのオリンピック・加点の獲得点です。</p></div>`;
 }
 
 function renderCfg(){
@@ -685,13 +689,21 @@ function renderCfg(){
   <p class="note">データはこの端末のブラウザに保存されます。</p></div>`;
 }
 
+function sedHtml(){
+  const {h,i}=st.sed,c=C(),par=c.pars[h],cur=st.holes[h].s[i];
+  const lab=d=>d<=-3?'アルバ':d===-2?'イーグル':d===-1?'バーディ':d===0?'パー':d===1?'ボギー':d===2?'ダボ':d===3?'トリ':'+'+d;
+  let b='';for(let n=1;n<=Math.max(10,par+6);n++)b+=`<button class="sbtn ${cur===n?'on':''} ${n===par?'par':''}" data-act="sset" data-v="${n}"><b>${n}</b><small>${lab(n-par)}</small></button>`;
+  return `<div class="dlg" data-act="sedClose"><div class="sedbox" data-act="noop"><p>${h+1}番（Par ${par}）　${esc(P()[i])} の打数</p>
+    <div class="sgrid">${b}</div>
+    <div class="btns"><button class="btn sub" data-act="sset" data-v="x" style="flex:1">消す</button><button class="btn" data-act="sedClose" style="flex:1">閉じる</button></div></div></div>`;
+}
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.tab));
   const app=document.getElementById('app');
   app.innerHTML=st.tab==='play'?renderPlay():st.tab==='sum'?renderSum():renderCfg();
   const lay=document.getElementById('layer');
   lay.innerHTML=st.dlg?`<div class="dlg"><div><p>${st.dlg==='reset'?'スコアをすべて消して新しいラウンドを始めますか？':'設定を初期値に戻しますか？（スコアは残ります）'}</p><p class="note">${st.dlg==='reset'?'メンバーとルール設定はそのまま残ります。':''}</p>
-    <div class="btns"><button class="btn sub" data-act="dlgNo" style="flex:1">やめる</button><button class="btn danger" data-act="dlgYes" style="flex:1">はい</button></div></div></div>`:'';
+    <div class="btns"><button class="btn sub" data-act="dlgNo" style="flex:1">やめる</button><button class="btn danger" data-act="dlgYes" style="flex:1">はい</button></div></div></div>`:st.sed&&st.tab==='sum'?sedHtml():'';
   const ch=app.querySelector('.chips'),cur=ch&&ch.querySelector('.cur');if(cur)ch.scrollLeft=cur.offsetLeft-ch.clientWidth/2+cur.clientWidth/2;
 }
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
@@ -708,6 +720,10 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act,v=el.dataset.v,p=+el.dataset.p,c=C(),H=st.holes[st.cur],par=c.pars[st.cur];
   switch(a){
     case 'tab':st.tab=v;window.scrollTo(0,0);break;
+    case 'sed':{const h=+v;if(h<0||h>17||!(p>=0&&p<C().n))return;st.sed={h,i:p};break}
+    case 'sedClose':st.sed=null;break;
+    case 'noop':return;
+    case 'sset':{if(!st.sed)return;const {h,i}=st.sed,HH=st.holes[h];HH.s[i]=v==='x'?null:+v;if(HH.om==null)HH.om=omOf(HH);st.sed=null;toast((h+1)+'番：'+P()[i]+' '+(v==='x'?'消しました':v+'打'));break}
     case 'goEdit':{const k=+v;if(k<0||k>17)return;st.cur=k;st.tab='play';st.ordTap=null;st.teamEdit=null;window.scrollTo(0,0);toast((k+1)+'番ホールを開きました');break}
     case 'go':{const k=+v;if(k<0||k>17)return;st.cur=k;st.ordTap=null;st.teamEdit=null;window.scrollTo(0,0);break}
     case 'par':c.pars[st.cur]=Math.min(5,Math.max(3,par+ +v));break;
