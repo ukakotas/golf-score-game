@@ -252,6 +252,8 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gtot b{font-size:20px}.gtot b small{font-size:11px}.gtot em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#00843d}.gtot em.neg{color:#c0392b}
 .gtab td,.gtab th{padding:6px 2px}.gtab th{font-size:12px}.gtab td{font-size:17px}.gtab .ecell{text-align:center}.gtab .ecell .esv{display:inline-block;min-width:34px;padding:6px 4px;font-size:21px;font-weight:800;border:none;background:#eef7f1;border-radius:9px;color:var(--ink)}.gtab .ecell .esv.emp{color:#b9c7bf;font-weight:600}.gtab .hp{display:block;font-size:11px;line-height:1.1;margin-top:1px}.gtab .hno{font-size:15px;font-weight:700}.gtab tr.tot td{font-size:18px}.gtab td[data-act=gpar] .esv{font-size:16px;font-weight:700;background:none;min-width:22px;padding:2px;border-bottom:2px dotted #9bb8a8;border-radius:0}
 .sedbox .row{margin-top:8px}.sedbox .pts{font-size:12px;color:var(--mute);margin-top:6px}.sedbox{max-height:88vh;overflow:auto}
+.cpick input[type=search]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.cpick #cres .opts{margin-top:8px}.creg{margin-top:10px;padding:12px;border:2px dashed #00a04a;border-radius:14px;background:#fff}.creg p{margin:0 0 6px}.creg .pars{margin:8px 0}
 </style>
 </head>
 <body>
@@ -563,6 +565,7 @@ function renderPlay1(){
       ${(c.vegas.on&&c.n<3)||(c.hm.on&&c.n<4)?`<p class="note neg">${c.hm.on&&c.n<4?'ホールマッチは4人のときだけ。':''}${c.vegas.on&&c.n<3?'ラスは3人以上のときだけ。':''}</p>`:''}`;
     halfUI=`<div class="panel hset half"><h2>ラウンドの設定</h2>
       ${memUI}
+      <p class="note" style="margin:14px 0 6px">ゴルフ場${c.course?`：<b>${esc(c.course)}</b>`:''}</p>${coursePicker()}
       <p class="note" style="margin:14px 0 6px">スタートホール</p>
       <div class="seg">${[1,10].map(x=>`<button class="${(SI()===0?1:10)===x?'on':''}" data-act="startset" data-v="${x}">${x}番から</button>`).join('')}</div>
       ${gameUI}
@@ -672,7 +675,7 @@ function renderCfg(){
   const psum=(a,b)=>a.slice(0,9).reduce((x,y)=>x+y,0)+'/'+a.slice(9).reduce((x,y)=>x+y,0);
   const cs=c.courses||[],curCo=cs.find(x=>x.name===c.course),diff=curCo&&curCo.pars.join()!==c.pars.join();
   const courses=cs.map((co,k)=>`<div class="crow"><button class="opt ${c.course===co.name?'on':''}" data-act="useCourse" data-v="${k}"><b>${esc(co.name)}</b><small>パー OUT/IN ${psum(co.pars)}</small></button><button class="x" data-act="delCourse" data-v="${k}" aria-label="削除">✕</button></div>`).join('');
-  return `${shPanel()}<div class="panel"><h2>ゴルフ場</h2>
+  return `${shPanel()}<div class="panel"><h2>ゴルフ場</h2>${coursePicker()}
     ${cs.length?`<p class="note">タップするとパーが入ります。</p><div class="opts">${courses}</div>`:'<p class="note">まだ登録がありません。下でパーを合わせて、名前を付けて保存してください。次からは選ぶだけでパーが入ります。</p>'}
     <h3 class="sub">パー（タップで 3→4→5）</h3><div class="pars">${pars}</div>
     ${diff?'<p class="note neg">選んだゴルフ場の登録とパーが違います。保存すると上書きします。</p>':''}
@@ -776,7 +779,7 @@ document.addEventListener('click',e=>{
     case 'bon':{const on=H.b[p][v]?0:1,b=c.bonuses.find(x=>x.id===v);if(on&&b&&b.one)H.b.forEach(x=>{if(x)x[v]=0});H.b[p][v]=on;break}
     case 'c10':st.holes[lastOfFirst()].c10=v;break;
     case 'saveCourse':{const nm=(document.getElementById('cname').value||'').trim();if(!nm){toast('名前を入れてください');return}
-      c.courses=c.courses||[];const ex=c.courses.find(x=>x.name===nm);if(ex)ex.pars=c.pars.slice();else c.courses.push({name:nm,pars:c.pars.slice()});c.course=nm;toast(ex?'上書きしました':'保存しました');break}
+      c.courses=c.courses||[];const ex=c.courses.find(x=>x.name===nm);if(ex)ex.pars=c.pars.slice();else c.courses.push({name:nm,pars:c.pars.slice()});c.course=nm;toast(ex?'上書きしました':'保存しました');if(canShare)fetch('courses.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,pars:c.pars,gid:c.courseGid||''})}).catch(()=>{});break}
     case 'useCourse':{const co=c.courses[+v];if(!co)return;c.pars=co.pars.slice();c.course=co.name;toast(co.name+' のパーを入れました');break}
     case 'delCourse':{const co=c.courses[+v];if(!co)return;c.courses.splice(+v,1);if(c.course===co.name)c.course='';toast('削除しました');break}
     case 'rate':{const k=el.dataset.k.split('.')[1];c.mult[k]=Math.max(50,(+c.mult[k]||0)+ +v);break}
@@ -846,6 +849,81 @@ document.addEventListener('change',e=>{
   if(el.type==='checkbox')render();else laterRender();
 });
 try{st.mode=localStorage.getItem('nigiri.mode')==='hole'?'hole':'grid'}catch(e){st.mode='grid'}
+
+// ===== ゴルフ場をさがす（みんなで共有するパー＋楽天GORA） =====
+st.cq='';st.cres=[];st.cload=false;st.creg=null;
+const psum2=a=>a.slice(0,9).reduce((x,y)=>x+y,0)+'/'+a.slice(9).reduce((x,y)=>x+y,0);
+function coursePicker(){
+  if(!canShare)return '';
+  return `<div class="cpick"><input type="search" id="csearch" placeholder="ゴルフ場名で探す（例：大社）" value="${esc(st.cq)}" autocomplete="off" enterkeyhint="search"><div id="cres">${cresHtml()}</div>${st.creg?cregHtml():''}</div>`;
+}
+function cresHtml(){
+  if(!st.cq.trim())return '';
+  if(st.cload&&!st.cres.length)return '<p class="note">探しています…</p>';
+  const items=st.cres.map((x,k)=>`<button class="opt" data-act="pickCourse" data-v="${k}"><b>${esc(x.name)}</b><small>${x.pars?`パー登録あり（${psum2(x.pars)}）`:'パー未登録：タップして登録'}${x.pref?'・'+esc(x.pref):''}</small></button>`).join('');
+  return `<div class="opts">${items}</div>${!st.cload?`<button class="bn mini" data-act="newCourse" style="margin-top:8px">「${esc(st.cq.trim())}」で新しく登録する</button>`:''}`;
+}
+function cregHtml(){
+  const r=st.creg,c=C(),tot=c.pars.reduce((a,b)=>a+b,0);
+  const pars=c.pars.map((p,k)=>`<button data-act="cyclePar" data-v="${k}"><small>${k+1}</small>${p}</button>`).join('');
+  return `<div class="creg"><p><b>${esc(r.name)}</b> のパーを登録</p>
+    <p class="note">各ホールの数字をタップすると 3→4→5 と変わります。一度登録すると、次からはみんなが選ぶだけでパーが入ります。</p>
+    <div class="pars">${pars}</div>
+    <p class="note">合計 ${tot}（OUT/IN ${psum2(c.pars)}）${r.parTotal&&+r.parTotal!==tot?`<b class="neg">　楽天GORAの合計パーは ${esc(r.parTotal)} です</b>`:''}</p>
+    ${r.layout?`<a class="bn mini" href="${esc(r.layout)}" target="_blank" rel="noopener">楽天GORAでコースレイアウトを見る ›</a>`:''}
+    <div class="btns"><button class="btn sub" data-act="regCancel" style="flex:1">やめる</button><button class="btn" data-act="regCourse" style="flex:1">登録する</button></div></div>`;
+}
+let cTimer=null,cSeq=0;
+async function cSearch(q){
+  const seq=++cSeq;st.cload=true;st.cres=[];const box=document.getElementById('cres');if(box)box.innerHTML=cresHtml();
+  const nq=q.trim().toLowerCase();
+  const mine=(C().courses||[]).filter(x=>x.name.toLowerCase().includes(nq)).map(x=>({name:x.name,pars:x.pars,src:'m'}));
+  let shared=[],gora=[];
+  await Promise.all([
+    fetch('courses.php?q='+encodeURIComponent(q),{cache:'no-store'}).then(r=>r.json()).then(j=>{shared=j.list||[]}).catch(()=>{}),
+    fetch('gora.php?q='+encodeURIComponent(q),{cache:'no-store'}).then(r=>r.json()).then(j=>{gora=j.list||[]}).catch(()=>{})
+  ]);
+  if(seq!==cSeq)return;
+  const gids=gora.map(g=>g.gid).filter(g=>!shared.some(x=>x.gid===g));
+  if(gids.length){try{const j=await (await fetch('courses.php?gids='+gids.slice(0,60).join(','),{cache:'no-store'})).json();shared=shared.concat(j.list||[])}catch(e){}}
+  if(seq!==cSeq)return;
+  const out=[],seen=new Set();
+  const add=x=>{const k=x.gid?'g'+x.gid:'n'+x.name;if(seen.has(k))return;seen.add(k);out.push(x)};
+  shared.forEach(x=>add({name:x.name,pars:x.pars,gid:x.gid,pref:x.pref,src:'s'}));
+  mine.forEach(x=>{if(!out.some(o=>o.name===x.name))add(x)});
+  gora.forEach(g=>add({name:g.name,gid:g.gid,pref:g.pref,src:'g'}));
+  st.cres=out.slice(0,40);st.cload=false;
+  const b2=document.getElementById('cres');if(b2)b2.innerHTML=cresHtml();
+}
+document.addEventListener('input',e=>{
+  if(e.target.id!=='csearch')return;
+  st.cq=e.target.value;clearTimeout(cTimer);
+  if(!st.cq.trim()){st.cres=[];const b=document.getElementById('cres');if(b)b.innerHTML='';return}
+  cTimer=setTimeout(()=>cSearch(st.cq),350);
+});
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,c=C();
+  if(a==='pickCourse'){
+    const x=st.cres[+el.dataset.v];if(!x)return;
+    if(x.pars){c.pars=x.pars.slice();c.course=x.name;c.courseGid=x.gid||'';st.cq='';st.cres=[];st.creg=null;save();render();toast(x.name+' のパーを入れました');return}
+    c.course=x.name;c.courseGid=x.gid||'';st.creg={name:x.name,gid:x.gid||'',pref:x.pref||''};st.cq='';st.cres=[];save();render();
+    if(x.gid){try{const j=await (await fetch('gora.php?id='+encodeURIComponent(x.gid),{cache:'no-store'})).json();if(st.creg&&st.creg.gid===x.gid&&j.course){st.creg.layout=j.course.layout||'';st.creg.parTotal=j.course.par||'';render()}}catch(err){}}
+    return;
+  }
+  if(a==='newCourse'){const nm=st.cq.trim();if(!nm)return;c.course=nm;c.courseGid='';st.creg={name:nm,gid:'',pref:''};st.cq='';st.cres=[];save();render();return}
+  if(a==='regCancel'){st.creg=null;render();return}
+  if(a==='regCourse'){
+    const r=st.creg;if(!r)return;
+    try{const j=await (await fetch('courses.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:r.name,pars:c.pars,gid:r.gid,pref:r.pref})})).json();
+      if(j.err)throw new Error(j.err);
+      c.courses=c.courses||[];const ex=c.courses.find(x=>x.name===r.name);if(ex)ex.pars=c.pars.slice();else c.courses.push({name:r.name,pars:c.pars.slice()});
+      c.course=r.name;st.creg=null;save();render();toast('登録しました。次からはみんなが選ぶだけでパーが入ります');
+    }catch(err){toast('登録できませんでした。電波のよいところでもう一度お試しください')}
+    return;
+  }
+});
+
 // ===== みんなで入力（同じラウンドを複数のスマホで共有） =====
 const SHK='nigiri.share';
 const canShare=/^https?:$/.test(location.protocol)&&!/github\.io$/.test(location.hostname);
