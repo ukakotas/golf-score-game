@@ -250,7 +250,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gtots{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin-bottom:10px}
 .gtot{border:2px solid var(--ink);border-radius:12px;padding:6px 4px;text-align:center;background:#fff}.gtot span{display:block;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gtot b{font-size:20px}.gtot b small{font-size:11px}.gtot em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#00843d}.gtot em.neg{color:#c0392b}
-.gtab td,.gtab th{padding:9px 4px}.gtab .ecell .esv{min-width:22px}
+.gtab td,.gtab th{padding:6px 2px}.gtab th{font-size:12px}.gtab td{font-size:17px}.gtab .ecell{text-align:center}.gtab .ecell .esv{display:inline-block;min-width:34px;padding:6px 4px;font-size:21px;font-weight:800;border:none;background:#eef7f1;border-radius:9px;color:var(--ink)}.gtab .ecell .esv.emp{color:#b9c7bf;font-weight:600}.gtab .hp{display:block;font-size:11px;line-height:1.1;margin-top:1px}.gtab .hno{font-size:15px;font-weight:700}.gtab tr.tot td{font-size:18px}.gtab td[data-act=gpar] .esv{font-size:16px;font-weight:700;background:none;min-width:22px;padding:2px;border-bottom:2px dotted #9bb8a8;border-radius:0}
 .sedbox .row{margin-top:8px}.sedbox .pts{font-size:12px;color:var(--mute);margin-top:6px}.sedbox{max-height:88vh;overflow:auto}
 </style>
 </head>
@@ -612,11 +612,11 @@ function holeRows(grid){
   const c=C(),names=P(),hA=hmOn(),HM=hmAll();
   return (grid?PO():[...Array(18).keys()]).map(h=>{const H=st.holes[h];
     const v=vegasHole(h),raw=olyRaw(h);
-    return `<tr class="hrow"><td class="hno" data-act="${grid?'goHole':'goEdit'}" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td>${grid?`<td class="ecell" data-act="gpar" data-v="${h}"><span class="esv">${c.pars[h]}</span></td>`:`<td>${c.pars[h]}</td>`}${names.map((_,i)=>`<td class="ecell" data-act="${grid?'gcell':'sed'}" data-v="${h}" data-p="${i}"><span class="esv">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
+    return `<tr class="hrow"><td class="hno" data-act="${grid?'goHole':'goEdit'}" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td>${grid?`<td class="ecell" data-act="gpar" data-v="${h}"><span class="esv">${c.pars[h]}</span></td>`:`<td>${c.pars[h]}</td>`}${names.map((_,i)=>`<td class="ecell" data-act="${grid?'gcell':'sed'}" data-v="${h}" data-p="${i}"><span class="esv ${H.s[i]==null?'emp':''}">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
   }).join('');
 }
 const startDone=()=>{const H0=st.holes[SI()];return H0.halfOk===true||(H0.halfOk!==false&&P().some((_,i)=>H0.s[i]!=null))};
-const modeBar=()=>`<div class="seg modeseg"><button class="${st.mode!=='grid'?'on':''}" data-act="mode" data-v="hole">1ホールずつ入力</button><button class="${st.mode==='grid'?'on':''}" data-act="mode" data-v="grid">一覧で入力</button></div>`;
+const modeBar=()=>`<div class="seg modeseg"><button class="${st.mode==='grid'?'on':''}" data-act="mode" data-v="grid">一覧で入力</button><button class="${st.mode!=='grid'?'on':''}" data-act="mode" data-v="hole">1ホールずつ入力</button></div>`;
 function renderGrid(){
   const c=C(),t=totals(),names=P(),hA=hmOn(),o=PO();
   const sumStr=(a,b)=>names.map((_,i)=>o.slice(a,b).reduce((x,h)=>x+(st.holes[h].s[i]||0),0));
@@ -845,7 +845,7 @@ document.addEventListener('change',e=>{
   setPath(k,val);if(val===true&&k==='hm.on')C().vegas.on=false;if(val===true&&k==='vegas.on')C().hm.on=false;if(['olyOn','vegas.on','hm.on'].includes(k))setPlayBoth();save();
   if(el.type==='checkbox')render();else laterRender();
 });
-try{st.mode=localStorage.getItem('nigiri.mode')==='grid'?'grid':'hole'}catch(e){st.mode='hole'}
+try{st.mode=localStorage.getItem('nigiri.mode')==='hole'?'hole':'grid'}catch(e){st.mode='grid'}
 // ===== みんなで入力（同じラウンドを複数のスマホで共有） =====
 const SHK='nigiri.share';
 const canShare=/^https?:$/.test(location.protocol)&&!/github\.io$/.test(location.hostname);
