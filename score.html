@@ -249,7 +249,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .modeseg{margin:0 0 12px}.modeseg button{font-size:14px}
 .gtots{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin-bottom:10px}
 .gtot{border:2px solid var(--ink);border-radius:12px;padding:6px 4px;text-align:center;background:#fff}.gtot span{display:block;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gtot b{font-size:20px}.gtot b small{font-size:11px}.gtot em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#00843d}.gtot em.neg{color:#c0392b}
+.gtot b{display:block;font-size:17px;letter-spacing:-.02em}.gtot b.pos{color:#00843d}.gtot b.neg{color:#c0392b}.gtot em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:1px}.gtab .gpt.pos{color:#00843d}.gtab .gpt.neg{color:#c0392b}.gtab .gs{display:block;font-size:11px;color:var(--mute);line-height:1.1;margin-top:2px}
 .gtab td,.gtab th{padding:6px 2px}.gtab th{font-size:12px}.gtab td{font-size:17px}.gtab .ecell{text-align:center}.gtab .ecell .esv{display:inline-block;min-width:34px;padding:6px 4px;font-size:21px;font-weight:800;border:none;background:#eef7f1;border-radius:9px;color:var(--ink)}.gtab .ecell .esv.emp{color:#b9c7bf;font-weight:600}.gtab .hp{display:block;font-size:11px;line-height:1.1;margin-top:1px}.gtab .hno{font-size:15px;font-weight:700}.gtab tr.tot td{font-size:18px}.gtab td[data-act=gpar] .esv{font-size:16px;font-weight:700;background:none;min-width:22px;padding:2px;border-bottom:2px dotted #9bb8a8;border-radius:0}
 .sedbox .row{margin-top:8px}.sedbox .pts{font-size:12px;color:var(--mute);margin-top:6px}.sedbox{max-height:88vh;overflow:auto}
 .cpick input[type=search]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
@@ -615,7 +615,7 @@ function holeRows(grid){
   const c=C(),names=P(),hA=hmOn(),HM=hmAll();
   return (grid?PO():[...Array(18).keys()]).map(h=>{const H=st.holes[h];
     const v=vegasHole(h),raw=olyRaw(h);
-    return `<tr class="hrow"><td class="hno" data-act="${grid?'goHole':'goEdit'}" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td>${grid?`<td class="ecell" data-act="gpar" data-v="${h}"><span class="esv">${c.pars[h]}</span></td>`:`<td>${c.pars[h]}</td>`}${names.map((_,i)=>`<td class="ecell" data-act="${grid?'gcell':'sed'}" data-v="${h}" data-p="${i}"><span class="esv ${H.s[i]==null?'emp':''}">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
+    return `<tr class="hrow"><td class="hno" data-act="${grid?'goHole':'goEdit'}" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td>${grid?`<td class="ecell" data-act="gpar" data-v="${h}"><span class="esv">${c.pars[h]}</span></td>`:`<td>${c.pars[h]}</td>`}${names.map((_,i)=>`<td class="ecell" data-act="${grid?'gcell':'sed'}" data-v="${h}" data-p="${i}">${grid&&olyAt(h)?`<span class="esv gpt ${H.s[i]==null?'emp':raw[i]<0?'neg':raw[i]>0?'pos':''}">${H.s[i]==null?'–':sg(raw[i])}</span><small class="gs">${H.s[i]!=null?H.s[i]+'打':''}</small>`:`<span class="esv ${H.s[i]==null?'emp':''}">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}`}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
   }).join('');
 }
 const startDone=()=>{const H0=st.holes[SI()];return H0.halfOk===true||(H0.halfOk!==false&&P().some((_,i)=>H0.s[i]!=null))};
@@ -626,7 +626,7 @@ function renderGrid(){
   const f=sumStr(0,9),l=sumStr(9,18),lab=SI()===0?['OUT','IN']:['IN','OUT'];
   const parSum=(a,b)=>o.slice(a,b).reduce((x,h)=>x+c.pars[h],0);
   const ex=`${vegasOn()?'<td></td>':''}${hA?'<td></td>':''}`;
-  const tops=names.map((nm,i)=>`<div class="gtot"><span>${esc(nm)}</span><b>${t.str[i]||0}<small>打</small></b><em class="${t.tot[i]<0?'neg':''}">${sgy(t.tot[i])}</em></div>`).join('');
+  const tops=names.map((nm,i)=>`<div class="gtot"><span>${esc(nm)}</span><b class="${t.tot[i]<0?'neg':t.tot[i]>0?'pos':''}">${sgy(t.tot[i])}</b><em>${t.str[i]||0}打</em></div>`).join('');
   const rows=holeRows(true).split('</tr>');
   const half1=rows.slice(0,9).join('</tr>')+'</tr>',half2=rows.slice(9,18).join('</tr>')+'</tr>';
   return `${modeBar()}<div class="panel gridp"><div class="gtots">${tops}</div>
