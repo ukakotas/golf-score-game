@@ -406,7 +406,7 @@ function teams(h){return vegasOn()?vegasAll().T[h]:teamsRaw(h)}
 function teamsRaw(h){
   const v=C().vegas,H=st.holes[h],i=partnerOf(h)-1,rot=rotOf(h);
   if(C().n===3){const so=soloOf(h);if(so==null||so>2)return null;return [[0,1,2].filter(x=>x!==so),[so]]}
-  if(rot==='o1423'){const o=teeOrder(h);return norm([[o[0],o[3]],[o[1],o[2]]])}
+  if(rot==='o1423'){const o=teeOrder(h);return [[o[0],o[3]],[o[1],o[2]]].map(x=>x.slice().sort())}
   if(rot==='lr'||rot==='mid'){
     const pk=(H.pick||[]).filter(x=>x<4);if(pk.length!==2)return null;
     return norm([pk.slice().sort(),[0,1,2,3].filter(x=>!pk.includes(x))]);
@@ -431,7 +431,8 @@ function teamPanel(h){
     body=`<p class="note">${rot==='lr'?'左側':'真ん中'}の2人をタップ</p><div class="row">${names.map((n,i)=>`<button class="bn ${pk.includes(i)?'on':''}" data-act="pick" data-p="${i}">${esc(n)}</button>`).join('')}</div>`;
   }
   const bn=t=>t.map(i=>esc(names[i])).join('・')+(t.length===1?(v.m3==='ghost'?`・ゴースト（${GH[v.ghost]}）`:'（1人）'):'');
-  const show=tm?`<div class="tm"><span class="tag">チームA</span> ${bn(tm[0])}　<span class="tag tB">チームB</span> ${bn(tm[1])}</div>`:'';
+  const k14=rot==='o1423'&&C().n===4&&!kept;
+  const show=tm?`<div class="tm"><span class="tag">チームA${k14?'（1番・4番）':''}</span> ${bn(tm[0])}　<span class="tag tB">チームB${k14?'（2番・3番）':''}</span> ${bn(tm[1])}</div>`:'';
   const vr=vegasHole(h),pd=vegasAll().pend[h]||0;
   const carryNote=!vr&&pd&&C().vegas.tie!=='none'?`<p class="note neg">前のホールから持ち越し中（このホールは×${C().vegas.tie==='double'?2**pd:1+pd}）</p>`:'';
   const hr=hmOn()?hmAll()[h]:null,hpd=(()=>{const pv=prevH(h);const r=pv!=null&&hmOn()?hmAll()[pv]:null;return r&&r.carryOut?r.carryOut:0})();
