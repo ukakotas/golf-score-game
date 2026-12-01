@@ -259,6 +259,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gtab .gv{display:block;font-size:12px;font-weight:700;line-height:1.1;margin-top:2px;white-space:nowrap}
 .gtab .esv.gbox{display:inline-flex;flex-direction:column;align-items:stretch;min-width:0;width:100%;box-sizing:border-box;padding:4px 4px;font-size:14px;font-weight:800;gap:1px}.gtab .gbox.emp{align-items:center;font-size:18px}.gtab .gl{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.gtab .gl i{font-style:normal;font-size:9px;font-weight:700;color:var(--mute);align-self:center}
 .sedbox .f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.sedbox .f>span{font-weight:700;font-size:14px}.sedbox .seg{flex:0 0 auto;min-width:150px}
+.gtot .gk{display:flex;justify-content:space-between;align-items:baseline;gap:2px;padding:0 2px}.gtot .gk i{font-style:normal;font-size:9px;font-weight:700;color:var(--mute)}.gtot .gk b{font-size:12.5px;letter-spacing:-.03em;white-space:nowrap}.gtot .gk.sum{border-top:1px solid #cfdcd5;margin-top:2px;padding-top:2px}.gtot .gk.sum b{font-size:14px}.gtot .gk b.pos{color:#00843d}.gtot .gk b.neg{color:#c0392b}
 </style>
 </head>
 <body>
@@ -634,7 +635,10 @@ function renderGrid(){
   const f=sumStr(0,9),l=sumStr(9,18),lab=SI()===0?['OUT','IN']:['IN','OUT'];
   const parSum=(a,b)=>o.slice(a,b).reduce((x,h)=>x+c.pars[h],0);
   const ex='';
-  const tops=names.map((nm,i)=>`<div class="gtot"><span>${esc(nm)}</span><b class="${t.tot[i]<0?'neg':t.tot[i]>0?'pos':''}">${sgy(t.tot[i])}</b><em>${t.str[i]||0}打</em></div>`).join('');
+  const oA=olyAt(0)||olyAt(9),rA=vegasOn()&&(rasAt(0)||rasAt(9)),hA2=hmOn();
+  const pc=v=>v<0?'neg':v>0?'pos':'';
+  const tops=names.map((nm,i)=>{const o=t.set[i]*(+c.mult.oly||0),r=t.veg[i]*(+c.mult.veg||0),hm=t.hm[i]*(+c.hm.pts||0);
+    return `<div class="gtot"><span>${esc(nm)}</span>${oA?`<div class="gk"><i>オ</i><b class="${pc(o)}">${sgy(o)}</b></div>`:''}${rA?`<div class="gk"><i>ラ</i><b class="${pc(r)}">${sgy(r)}</b></div>`:''}${hA2?`<div class="gk"><i>HM</i><b class="${pc(hm)}">${sgy(hm)}</b></div>`:''}${[oA,rA,hA2].filter(Boolean).length>1?`<div class="gk sum"><i>計</i><b class="${pc(t.tot[i])}">${sgy(t.tot[i])}</b></div>`:''}<em>${t.str[i]||0}打</em></div>`}).join('');
   const rows=holeRows(true).split('</tr>');
   const half1=rows.slice(0,9).join('</tr>')+'</tr>',half2=rows.slice(9,18).join('</tr>')+'</tr>';
   return `${modeBar()}${c.olyOn?`<div class="gridreg">${regUIHtml(c)}</div>`:''}<div class="panel gridp"><div class="gtots">${tops}</div>
