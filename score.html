@@ -246,6 +246,12 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sedbox p{font-weight:700;margin:0 0 10px}.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .sbtn{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:6px 0;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .sbtn b{font-size:20px}.sbtn small{font-size:10px;color:var(--mute)}.sbtn.par{background:#f3faf5}.sbtn.on{background:#00a04a;color:#fff}.sbtn.on small{color:#e3f5ea}
+.modeseg{margin:0 0 12px}.modeseg button{font-size:14px}
+.gtots{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin-bottom:10px}
+.gtot{border:2px solid var(--ink);border-radius:12px;padding:6px 4px;text-align:center;background:#fff}.gtot span{display:block;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gtot b{font-size:20px}.gtot b small{font-size:11px}.gtot em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#00843d}.gtot em.neg{color:#c0392b}
+.gtab td,.gtab th{padding:9px 4px}.gtab .ecell .esv{min-width:22px}
+.sedbox .row{margin-top:8px}.sedbox .pts{font-size:12px;color:var(--mute);margin-top:6px}.sedbox{max-height:88vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -508,7 +514,7 @@ function totals(){
 const SHORT={'-2':'イーグル','-1':'バーディ','0':'パー','1':'ボギー','2':'ダボ','3':'トリ','4':'+4'};
 const relName=d=>d<=-3?'アルバトロス':d===-2?'イーグル':d===-1?'バーディー':d===0?'パー':d===1?'ボギー':d===2?'Wボギー':'+'+d;
 
-function renderPlay(){
+function renderPlay1(){
   const c=C(),h=st.cur,H=st.holes[h],par=c.pars[h],tm=teamsOn(h)?teams(h):null;
   const teamOf=i=>!tm?'':tm[0].includes(i)?'<span class="tag">チームA</span>':'<span class="tag tB">チームB</span>';
   const raw=olyRaw(h),se=settle(raw);
@@ -602,16 +608,41 @@ function renderPlay(){
     <div class="tail"><button class="bn mini" data-act="clearHole">このホールをクリア</button></div>`;
 }
 
+function holeRows(grid){
+  const c=C(),names=P(),hA=hmOn(),HM=hmAll();
+  return (grid?PO():[...Array(18).keys()]).map(h=>{const H=st.holes[h];
+    const v=vegasHole(h),raw=olyRaw(h);
+    return `<tr class="hrow"><td class="hno" data-act="${grid?'goHole':'goEdit'}" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td>${grid?`<td class="ecell" data-act="gpar" data-v="${h}"><span class="esv">${c.pars[h]}</span></td>`:`<td>${c.pars[h]}</td>`}${names.map((_,i)=>`<td class="ecell" data-act="${grid?'gcell':'sed'}" data-v="${h}" data-p="${i}"><span class="esv">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
+  }).join('');
+}
+const startDone=()=>{const H0=st.holes[SI()];return H0.halfOk===true||(H0.halfOk!==false&&P().some((_,i)=>H0.s[i]!=null))};
+const modeBar=()=>`<div class="seg modeseg"><button class="${st.mode!=='grid'?'on':''}" data-act="mode" data-v="hole">1ホールずつ入力</button><button class="${st.mode==='grid'?'on':''}" data-act="mode" data-v="grid">一覧で入力</button></div>`;
+function renderGrid(){
+  const c=C(),t=totals(),names=P(),hA=hmOn(),o=PO();
+  const sumStr=(a,b)=>names.map((_,i)=>o.slice(a,b).reduce((x,h)=>x+(st.holes[h].s[i]||0),0));
+  const f=sumStr(0,9),l=sumStr(9,18),lab=SI()===0?['OUT','IN']:['IN','OUT'];
+  const parSum=(a,b)=>o.slice(a,b).reduce((x,h)=>x+c.pars[h],0);
+  const ex=`${vegasOn()?'<td></td>':''}${hA?'<td></td>':''}`;
+  const tops=names.map((nm,i)=>`<div class="gtot"><span>${esc(nm)}</span><b>${t.str[i]||0}<small>打</small></b><em class="${t.tot[i]<0?'neg':''}">${sgy(t.tot[i])}</em></div>`).join('');
+  const rows=holeRows(true).split('</tr>');
+  const half1=rows.slice(0,9).join('</tr>')+'</tr>',half2=rows.slice(9,18).join('</tr>')+'</tr>';
+  return `${modeBar()}<div class="panel gridp"><div class="gtots">${tops}</div>
+    <div class="scroll"><table class="gtab"><thead><tr><th>H</th><th>Par</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}${vegasOn()?'<th>ラス</th>':''}${hA?'<th>HM</th>':''}</tr></thead>
+    <tbody>${half1}<tr class="tot"><td>${lab[0]}</td><td>${parSum(0,9)}</td>${f.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr>${half2}<tr class="tot"><td>${lab[1]}</td><td>${parSum(9,18)}</td>${l.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr></tbody></table></div>
+    <p class="note">打数の欄をタップすると、打数・メダル・加点を入れる画面が出ます。Parはタップで3→4→5と変わります。ホール番号をタップすると、そのホールの「1ホールずつ入力」に移ります（ラスのペアやホールマッチ倍率を変えるとき）。</p></div>`;
+}
+function renderPlay(){
+  if(!startDone())return renderPlay1();
+  if(st.mode==='grid')return renderGrid();
+  return modeBar()+renderPlay1();
+}
 function renderSum(){
   const c=C(),t=totals(),names=P();
   const ro=+c.mult.oly||0,rv=+c.mult.veg||0,oA=olyAt(0)||olyAt(9),rA=vegasOn()&&(rasAt(0)||rasAt(9)),hA=hmOn(),rh=+c.hm.pts||0,HM=hmAll();
   const head=`<tr><th>名前</th><th>打数</th>${oA?'<th>オリ</th>':''}${rA?'<th>ラス</th>':''}${hA?'<th>ホールマッチ</th>':''}<th>合計</th></tr>`;
   const rows=names.map((nm,i)=>`<tr><td>${esc(nm)}</td><td>${t.str[i]}</td>${oA?`<td>${sg(t.set[i])}点<br><small>${sgy(t.set[i]*ro)}</small></td>`:''}${rA?`<td>${sg(t.veg[i])}点<br><small>${sgy(t.veg[i]*rv)}</small></td>`:''}${hA?`<td>${sg(t.hm[i])}H<br><small>${sgy(t.hm[i]*rh)}</small></td>`:''}<td class="big">${sgy(t.tot[i])}</td></tr>`).join('');
   const mnote=`<p class="note">${oA?`オリ 1点＝${ro}P`:''}${oA&&rA?'・':''}${rA?`ラス 1点＝${rv}P`:''}${hA?`${oA||rA?'・':''}ホールマッチ 1ホール＝${rh}P`:''}（設定で変更できます）</p>`;
-  const hrows=st.holes.map((H,h)=>{
-    const v=vegasHole(h),raw=olyRaw(h);
-    return `<tr class="hrow"><td class="hno" data-act="goEdit" data-v="${h}">${h+1}<span class="pen">›</span>${olyAt(h)&&omOf(H)!==(+c.omDef||1)?`<small class="hp" style="color:#b8860b">×${omOf(H)}</small>`:''}</td><td>${c.pars[h]}</td>${names.map((_,i)=>`<td class="ecell" data-act="sed" data-v="${h}" data-p="${i}"><span class="esv">${H.s[i]??'–'}</span>${raw[i]?`<small class="hp">${sg(raw[i])}</small>`:''}</td>`).join('')}${vegasOn()?`<td class="${v&&v.cmul>1?'crow2':''}">${v?(v.win<0?(v.carryOut?'<b class="cbadge">持越</b>':'±0'):(C().n===3?(v.info[v.win].tm.length===1?esc(P()[v.info[v.win].tm[0]]):'2人'):(v.win?'B':'A'))+' +'+winPts(v)+(v.cmul>1?`<small class="cbadge"> ×${v.cmul}</small>`:'')):'–'}</td>`:''}${hA?`<td>${HM[h]?(HM[h].win<0?(HM[h].carryOut?'<b class="cbadge">持越</b>':'±0'):(HM[h].win?'B':'A')+(HM[h].mul>1?' ×'+HM[h].mul:'')):'–'}</td>`:''}</tr>`;
-  }).join('');
+  const hrows=holeRows(false);
   const half=(a,b)=>names.map((_,i)=>st.holes.slice(a,b).reduce((s,H)=>s+(H.s[i]||0),0));
   const out=half(0,9),inn=half(9,18);
   return `<div class="panel"><h2>合計${c.course?'（'+esc(c.course)+'）':''}</h2><div class="scroll"><table><thead>${head}</thead><tbody>${rows}</tbody></table></div>${mnote}
@@ -693,9 +724,12 @@ function sedHtml(){
   const {h,i}=st.sed,c=C(),par=c.pars[h],cur=st.holes[h].s[i];
   const lab=d=>d<=-3?'アルバ':d===-2?'イーグル':d===-1?'バーディ':d===0?'パー':d===1?'ボギー':d===2?'ダボ':d===3?'トリ':'+'+d;
   let b='';for(let n=1;n<=Math.max(10,par+6);n++)b+=`<button class="sbtn ${cur===n?'on':''} ${n===par?'par':''}" data-act="sset" data-v="${n}"><b>${n}</b><small>${lab(n-par)}</small></button>`;
-  return `<div class="dlg" data-act="sedClose"><div class="sedbox" data-act="noop"><p>${h+1}番（Par ${par}）　${esc(P()[i])} の打数</p>
-    <div class="sgrid">${b}</div>
-    <div class="btns"><button class="btn sub" data-act="sset" data-v="x" style="flex:1">消す</button><button class="btn" data-act="sedClose" style="flex:1">閉じる</button></div></div></div>`;
+  const H=st.holes[h],oh=st.sed.full&&olyAt(h);
+  const md=oh?c.medals.filter(m=>m.on).map(m=>`<button class="md md-${esc(m.id)} ${m.id.startsWith('c')?'custom':''} ${H.m[i]===m.id?'on':''}" data-act="medal" data-p="${i}" data-v="${esc(m.id)}">${esc(m.name==='ダイヤモンド'?'ダイヤ':m.name)}<small>${m.pts}</small></button>`).join(''):'';
+  const bn=oh?c.bonuses.filter(b=>b.on!==false&&bonPar(b,par)&&b.auto!=='birdie').map(b=>`<button class="bn ${H.b[i][b.id]?'on':''} ${+b.pts<0?'neg-b':''}" data-act="bon" data-p="${i}" data-v="${esc(b.id)}">${esc(b.name)}<small>${sgt(+b.pts)}</small></button>`).join(''):'';
+  return `<div class="dlg" data-act="sedClose"><div class="sedbox" data-act="noop"><p>${h+1}番（Par ${par}）　${esc(P()[i])}</p>
+    <div class="sgrid">${b}</div>${oh?`<div class="row">${md}</div><div class="row">${bn}</div><div class="pts">このホール：獲得 ${olyRaw(h)[i]}点</div>`:''}
+    <div class="btns"><button class="btn sub" data-act="sset" data-v="x" style="flex:1">消す</button><button class="btn ${st.sed.full?'sub':''}" data-act="sedClose" style="flex:1">閉じる</button>${st.sed.full?'<button class="btn" data-act="snext" style="flex:1">次の人 ›</button>':''}</div></div></div>`;
 }
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.tab));
@@ -703,7 +737,7 @@ function render(){
   app.innerHTML=st.tab==='play'?renderPlay():st.tab==='sum'?renderSum():renderCfg();
   const lay=document.getElementById('layer');
   lay.innerHTML=st.dlg?`<div class="dlg"><div><p>${st.dlg==='reset'?'スコアをすべて消して新しいラウンドを始めますか？':'設定を初期値に戻しますか？（スコアは残ります）'}</p><p class="note">${st.dlg==='reset'?'メンバーとルール設定はそのまま残ります。':''}</p>
-    <div class="btns"><button class="btn sub" data-act="dlgNo" style="flex:1">やめる</button><button class="btn danger" data-act="dlgYes" style="flex:1">はい</button></div></div></div>`:st.sed&&st.tab==='sum'?sedHtml():'';
+    <div class="btns"><button class="btn sub" data-act="dlgNo" style="flex:1">やめる</button><button class="btn danger" data-act="dlgYes" style="flex:1">はい</button></div></div></div>`:st.sed&&(st.tab==='sum'||(st.tab==='play'&&st.mode==='grid'))?sedHtml():'';
   const ch=app.querySelector('.chips'),cur=ch&&ch.querySelector('.cur');if(cur)ch.scrollLeft=cur.offsetLeft-ch.clientWidth/2+cur.clientWidth/2;
 }
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
@@ -723,7 +757,12 @@ document.addEventListener('click',e=>{
     case 'sed':{const h=+v;if(h<0||h>17||!(p>=0&&p<C().n))return;st.sed={h,i:p};break}
     case 'sedClose':st.sed=null;break;
     case 'noop':return;
-    case 'sset':{if(!st.sed)return;const {h,i}=st.sed,HH=st.holes[h];HH.s[i]=v==='x'?null:+v;if(HH.om==null)HH.om=omOf(HH);st.sed=null;toast((h+1)+'番：'+P()[i]+' '+(v==='x'?'消しました':v+'打'));break}
+    case 'sset':{if(!st.sed)return;const {h,i}=st.sed,HH=st.holes[h];HH.s[i]=v==='x'?null:+v;if(HH.om==null)HH.om=omOf(HH);if(st.sed.full&&olyAt(h)&&v!=='x')break;st.sed=null;toast((h+1)+'番：'+P()[i]+' '+(v==='x'?'消しました':v+'打'));break}
+    case 'gcell':{const h=+v;if(h<0||h>17||!(p>=0&&p<C().n))return;st.cur=h;st.sed={h,i:p,full:true};break}
+    case 'snext':{if(!st.sed)return;let {h,i}=st.sed;const o=PO(),n=C().n;if(i<n-1)i++;else{const k=o.indexOf(h);if(k>=17){st.sed=null;break}h=o[k+1];i=0}st.cur=h;st.sed={h,i,full:true};break}
+    case 'gpar':{const h=+v;if(h<0||h>17)return;c.pars[h]=c.pars[h]>=5?3:c.pars[h]+1;break}
+    case 'goHole':{const k=+v;if(k<0||k>17)return;st.mode='hole';try{localStorage.setItem('nigiri.mode','hole')}catch(e){}st.cur=k;window.scrollTo(0,0);break}
+    case 'mode':st.mode=v==='grid'?'grid':'hole';try{localStorage.setItem('nigiri.mode',st.mode)}catch(e){}st.sed=null;window.scrollTo(0,0);break;
     case 'goEdit':{const k=+v;if(k<0||k>17)return;st.cur=k;st.tab='play';st.ordTap=null;st.teamEdit=null;window.scrollTo(0,0);toast((k+1)+'番ホールを開きました');break}
     case 'go':{const k=+v;if(k<0||k>17)return;st.cur=k;st.ordTap=null;st.teamEdit=null;window.scrollTo(0,0);break}
     case 'par':c.pars[st.cur]=Math.min(5,Math.max(3,par+ +v));break;
@@ -806,6 +845,7 @@ document.addEventListener('change',e=>{
   setPath(k,val);if(val===true&&k==='hm.on')C().vegas.on=false;if(val===true&&k==='vegas.on')C().hm.on=false;if(['olyOn','vegas.on','hm.on'].includes(k))setPlayBoth();save();
   if(el.type==='checkbox')render();else laterRender();
 });
+try{st.mode=localStorage.getItem('nigiri.mode')==='grid'?'grid':'hole'}catch(e){st.mode='hole'}
 // ===== みんなで入力（同じラウンドを複数のスマホで共有） =====
 const SHK='nigiri.share';
 const canShare=/^https?:$/.test(location.protocol)&&!/github\.io$/.test(location.hostname);
