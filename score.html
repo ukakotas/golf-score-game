@@ -231,6 +231,16 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pc{border-width:1.5px;box-shadow:0 2px 0 #0b0f0d}
 .holebar{box-shadow:0 2px 0 #0b0f0d;border-width:1.5px}
 .sb{box-shadow:0 2px 0 #0b0f0d}
+#shbar{margin:0 -14px}#shbar[hidden]{display:none}
+#shbar button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 14px;background:#0b0f0d;color:#fff;font-size:13px;font-weight:700;text-align:left}
+#shbar button b{margin-left:auto;background:#ffd43b;color:#0b0f0d;border-radius:999px;padding:2px 10px;font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffd43b;flex:none}.dot.ok{background:#3ddc84}.dot.off{background:#ff6b6b}
+.shentry{display:block;width:100%;margin-top:14px;padding:12px 14px;border:2px dashed #00a04a;border-radius:14px;background:#fff;text-align:left;color:var(--ink)}
+.shentry b{display:block;font-size:15px;color:#00843d}.shentry small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.shentry.on{border-style:solid;background:#e3f5ea}
+.shd .qrbox{width:210px;margin:10px auto 4px;background:#fff;padding:6px;border-radius:12px;border:2px solid #0b0f0d}.shd .qrbox svg{display:block;width:100%;height:auto}
+.shd .btns{display:flex;gap:8px;margin-top:12px}.shst{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;margin:6px 0 0!important}
+.shstop{display:block;margin:14px auto 0;background:none;color:var(--mute);font-size:12px;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -238,6 +248,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 <nav><button data-act="tab" data-v="play">入力</button><button data-act="tab" data-v="sum">集計</button><button data-act="tab" data-v="cfg">設定</button></nav></header>
 <main id="app"></main>
 <div id="layer"></div>
+<script src="qr.js"></script>
 <script>
 {
 const KEY='golfgame.v1';
@@ -309,10 +320,11 @@ let st=load();
 try{const q=new URLSearchParams(location.search);if(q.has('g')){const g=q.get('g').split(','),c=st.cfg;
   c.olyOn=g.includes('oly');c.vegas.on=g.includes('ras');c.hm.on=g.includes('hm')&&!c.vegas.on;c.gamesOut='both';c.gamesIn='both';{const x={oly:c.olyOn,ras:c.vegas.on,hm:c.hm.on};c.play={0:Object.assign({},x),1:Object.assign({},x)}}
   if(q.has('np')||q.has('dr')){(c.bonuses||[]).forEach(b=>{if(b.id==='near'&&q.has('np'))b.on=q.get('np')==='1';if(b.id==='dora'&&q.has('dr'))b.on=q.get('dr')==='1'})}
-  if(q.get('new')==='1'){st.holes=blankHoles();st.cur=SI0(c);try{let u=localStorage.getItem('nigiri.uid');if(!u){u=Math.random().toString(36).slice(2,14);localStorage.setItem('nigiri.uid',u)}if(location.protocol==='https:'&&!/github\.io$/.test(location.hostname))fetch('count.php?e=start&u='+u,{keepalive:true,cache:'no-store'}).catch(()=>{})}catch(e){}}st.tab='play';
+  if(q.get('new')==='1'){try{localStorage.removeItem('nigiri.share')}catch(e){}st.holes=blankHoles();st.cur=SI0(c);try{let u=localStorage.getItem('nigiri.uid');if(!u){u=Math.random().toString(36).slice(2,14);localStorage.setItem('nigiri.uid',u)}if(location.protocol==='https:'&&!/github\.io$/.test(location.hostname))fetch('count.php?e=start&u='+u,{keepalive:true,cache:'no-store'}).catch(()=>{})}catch(e){}}st.tab='play';
   history.replaceState(null,'',location.pathname)}}catch(e){}
 function SI0(c){return c.start===10?9:0}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg:st.cfg,holes:st.holes,cur:st.cur,tab:st.tab}))}catch(e){}};
+const save0=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg:st.cfg,holes:st.holes,cur:st.cur,tab:st.tab}))}catch(e){}};
+const save=()=>{save0();if(window.__shTouch)window.__shTouch()};
 save();
 const C=()=>st.cfg;
 const SI=()=>C().start===10?9:0,S2=()=>SI()===0?9:0;
@@ -550,6 +562,7 @@ function renderPlay(){
       ${c.olyOn?regUI:''}
       ${hasTeamChoice?`<p class="note" style="margin:14px 0 6px">チームの決め方（ラス・ホールマッチ共通）</p>${modeUI(sfxOf(h),true,!H.rotChosen)}${lotUI}${H.rotChosen&&rotOf(h)==='o1423'&&!(H.lot&&H.lot.kind==='order')?orderPick:''}`:''}
       ${unchosen?`<p class="note neg" style="margin-top:12px">チームの決め方を選んでください。</p>`:''}
+      ${shEntry()}
       <button class="btn" data-act="halfok" style="width:100%;margin-top:14px" ${unchosen?'disabled':''}>スタート</button>
       <p class="note">ここで決めたことは後半も同じになります（後半の始めに変更もできます）。</p></div>`;
   }else if(isSecond){
@@ -623,7 +636,7 @@ function renderCfg(){
   const psum=(a,b)=>a.slice(0,9).reduce((x,y)=>x+y,0)+'/'+a.slice(9).reduce((x,y)=>x+y,0);
   const cs=c.courses||[],curCo=cs.find(x=>x.name===c.course),diff=curCo&&curCo.pars.join()!==c.pars.join();
   const courses=cs.map((co,k)=>`<div class="crow"><button class="opt ${c.course===co.name?'on':''}" data-act="useCourse" data-v="${k}"><b>${esc(co.name)}</b><small>パー OUT/IN ${psum(co.pars)}</small></button><button class="x" data-act="delCourse" data-v="${k}" aria-label="削除">✕</button></div>`).join('');
-  return `<div class="panel"><h2>ゴルフ場</h2>
+  return `${shPanel()}<div class="panel"><h2>ゴルフ場</h2>
     ${cs.length?`<p class="note">タップするとパーが入ります。</p><div class="opts">${courses}</div>`:'<p class="note">まだ登録がありません。下でパーを合わせて、名前を付けて保存してください。次からは選ぶだけでパーが入ります。</p>'}
     <h3 class="sub">パー（タップで 3→4→5）</h3><div class="pars">${pars}</div>
     ${diff?'<p class="note neg">選んだゴルフ場の登録とパーが違います。保存すると上書きします。</p>':''}
@@ -757,7 +770,7 @@ document.addEventListener('click',e=>{
     case 'askReset':st.dlg='reset';break;
     case 'askDefaults':st.dlg='defaults';break;
     case 'dlgNo':st.dlg=null;break;
-    case 'dlgYes':if(st.dlg==='reset'){st.holes=blankHoles();st.cur=SI();st.tab='play'}else{const keep={names:c.names,n:c.n,courses:c.courses,course:c.course,pars:c.pars};st.cfg=Object.assign(defaults(),keep)}st.dlg=null;toast('完了しました');break;
+    case 'dlgYes':if(st.dlg==='reset'){if(window.__shLeave)window.__shLeave();st.holes=blankHoles();st.cur=SI();st.tab='play'}else{const keep={names:c.names,n:c.n,courses:c.courses,course:c.course,pars:c.pars};st.cfg=Object.assign(defaults(),keep)}st.dlg=null;toast('完了しました');break;
     case 'copy':{const txt=resultText();const fb=()=>{try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'コピーしました':'コピーできませんでした')}catch(err){toast('コピーできませんでした')}};
       try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(()=>toast('コピーしました'),fb);else fb()}catch(err){fb()}return}
   }
@@ -775,6 +788,173 @@ document.addEventListener('change',e=>{
   setPath(k,val);if(val===true&&k==='hm.on')C().vegas.on=false;if(val===true&&k==='vegas.on')C().hm.on=false;if(['olyOn','vegas.on','hm.on'].includes(k))setPlayBoth();save();
   if(el.type==='checkbox')render();else laterRender();
 });
+// ===== みんなで入力（同じラウンドを複数のスマホで共有） =====
+const SHK='nigiri.share';
+const canShare=/^https?:$/.test(location.protocol)&&!/github\.io$/.test(location.hostname);
+let sh=null,shBusy=false,shTimer=null,shNeedRender=false,shOpen=false,shAsk=null;
+try{sh=JSON.parse(localStorage.getItem(SHK));if(!sh||!sh.id)sh=null}catch(e){sh=null}
+const shStore=()=>{try{if(sh)localStorage.setItem(SHK,JSON.stringify(sh));else localStorage.removeItem(SHK)}catch(e){}};
+const ATOM=/^cfg\.(medals|bonuses)$/;
+function shFlat(){
+  const out={};
+  const walk=(v,p)=>{
+    if(p==='cfg.courses'||p==='cfg.dlg')return;
+    if(v!==null&&typeof v==='object'&&!ATOM.test(p)){for(const k of Object.keys(v))walk(v[k],p+'.'+k);return}
+    if(v===undefined)return;
+    out[p]=JSON.stringify(v);
+  };
+  walk(st.cfg,'cfg');walk(st.holes,'holes');
+  return out;
+}
+function shSetPath(p,raw){
+  const ks=p.split('.');let o=st;
+  for(let i=0;i<ks.length-1;i++){
+    const k=ks[i];
+    if(o[k]===null||typeof o[k]!=='object'){o[k]={}}
+    o=o[k];
+  }
+  const last=ks[ks.length-1];
+  if(raw===null){if(Array.isArray(o))o[last]=null;else delete o[last]}
+  else{try{o[last]=JSON.parse(raw)}catch(e){}}
+}
+// 手元の変更を見つけて「送る予定」に入れる
+function shDiff(){
+  if(!sh||!sh.ready)return;
+  const cur=shFlat(),base=sh.base,pend=sh.pend;
+  for(const p in cur)if(base[p]!==cur[p]){pend[p]=cur[p];base[p]=cur[p]}
+  for(const p in base)if(!(p in cur)){pend[p]=null;delete base[p]}
+  shStore();
+}
+function shStatus(){
+  if(!sh)return '';
+  if(!sh.ready)return '接続中…';
+  if(sh.off)return Object.keys(sh.pend).length?'圏外：あとで送ります':'圏外';
+  return Object.keys(sh.pend).length?'送信中…':'同期済み';
+}
+function shBar(){
+  let el=document.getElementById('shbar');
+  if(!el){el=document.createElement('div');el.id='shbar';document.querySelector('header').appendChild(el)}
+  if(!sh){el.innerHTML='';el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=`<button data-sh="open"><span class="dot ${sh.off?'off':sh.ready&&!Object.keys(sh.pend).length?'ok':'wait'}"></span>みんなで入力中・${esc(shStatus())}<b>QR</b></button>`;
+}
+function shApply(ops){
+  let n=0;
+  for(const [p,v] of ops){
+    if(sh.pend&&p in sh.pend)continue;
+    if(sh.base[p]===v||(v===null&&!(p in sh.base)))continue;
+    shSetPath(p,v);
+    if(v===null)delete sh.base[p];else sh.base[p]=v;
+    n++;
+  }
+  return n;
+}
+async function shSync(){
+  if(!sh||shBusy)return;
+  shBusy=true;
+  const id=sh.id;
+  try{
+    shDiff();
+    const ops=Object.entries(sh.pend);
+    const url='sync.php?id='+encodeURIComponent(id)+'&since='+(sh.q||0);
+    const r=await fetch(url,ops.length?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ops}),cache:'no-store'}:{cache:'no-store'});
+    const j=await r.json();
+    if(!sh||sh.id!==id)return;
+    if(j.err)throw new Error(j.err);
+    for(const [p,v] of ops)if(sh.pend[p]===v)delete sh.pend[p];
+    shDiff();
+    const changed=shApply(j.ops||[]);
+    sh.q=Math.max(sh.q||0,j.q||0);
+    const first=!sh.ready;
+    sh.ready=true;sh.off=false;
+    shStore();
+    if(first||changed){
+      save0();
+      const a=document.activeElement;
+      if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))shNeedRender=true;else render();
+      if(first&&shJoining){shJoining=false;toast('みんなで入力に参加しました')}
+    }
+  }catch(e){if(sh&&sh.id===id){sh.off=true;shStore()}}
+  finally{shBusy=false;shBar();if(shOpen)shDlg()}
+}
+let shJoining=false;
+function shKick(){clearTimeout(shTimer);shTimer=setTimeout(shSync,350)}
+window.__shTouch=()=>{if(sh&&sh.ready){shDiff();shBar();shKick()}};
+window.__shLeave=()=>{sh=null;shStore();shBar()};
+document.addEventListener('focusout',()=>{if(shNeedRender){shNeedRender=false;setTimeout(render,50)}});
+setInterval(()=>{if(sh&&document.visibilityState==='visible')shSync()},2500);
+document.addEventListener('visibilitychange',()=>{if(sh&&document.visibilityState==='visible')shSync()});
+window.addEventListener('online',()=>{if(sh)shSync()});
+function shNewId(){const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';const r=new Uint8Array(10);crypto.getRandomValues(r);for(const x of r)s+=a[x%a.length];return s}
+function shStart(){
+  sh={id:shNewId(),base:{},pend:{},q:0,ready:true,off:false};
+  shDiff();shStore();shSync();
+}
+function shJoin(id){
+  const keepCourses=st.cfg.courses;
+  st.cfg=Object.assign(defaults(),{courses:keepCourses});st.holes=blankHoles();st.tab='play';st.dlg=null;
+  sh={id,base:{},pend:{},q:0,ready:false,off:false};
+  sh.base=shFlat();shStore();shJoining=true;
+  save0();render();shBar();shSync();
+}
+const shLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'score.html?r='+sh.id;
+function shQR(text){
+  try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return ''}
+}
+function shDlg(){
+  shOpen=true;
+  const lay=document.getElementById('shlayer');
+  if(shAsk){
+    lay.innerHTML=`<div class="dlg"><div><p>みんなで入力に参加しますか？</p><p class="note">このスマホに入っている今のスコアは、共有されているラウンドの内容に置き換わります。</p>
+      <div class="btns"><button class="btn sub" data-sh="no" style="flex:1">やめる</button><button class="btn" data-sh="join" style="flex:1">参加する</button></div></div></div>`;return}
+  if(!sh){
+    lay.innerHTML=`<div class="dlg"><div class="shd"><p>みんなで入力</p><p class="note">同じ組の人のスマホでも、このラウンドに打数などを入れられるようにします。始めるとQRコードが出るので、ほかの人はスマホのカメラで読み取るだけで参加できます。</p>
+      <p class="note">誰が入力しても、数秒で全員のスマホに反映されます。圏外のあいだに入れた分は、電波が戻ったら送られます。</p>
+      <div class="btns"><button class="btn sub" data-sh="close" style="flex:1">やめる</button><button class="btn" data-sh="start" style="flex:1">始める</button></div></div></div>`;return}
+  const link=shLink();
+  lay.innerHTML=`<div class="dlg"><div class="shd"><p>みんなで入力中</p>
+    <div class="qrbox">${shQR(link)}</div>
+    <p class="note" style="text-align:center">同じ組の人は、スマホのカメラでこのQRコードを読み取ってください。</p>
+    <p class="shst"><span class="dot ${sh.off?'off':sh.ready&&!Object.keys(sh.pend).length?'ok':'wait'}"></span>${esc(shStatus())}</p>
+    <div class="btns"><button class="btn sub" data-sh="line" style="flex:1;padding:0 8px">LINEで送る</button><button class="btn sub" data-sh="copy" style="flex:1;padding:0 8px">コピー</button></div>
+    <button class="btn" data-sh="close" style="width:100%;margin-top:10px">閉じる</button>
+    <button class="shstop" data-sh="stop">このスマホは共有をやめる</button></div></div>`;
+}
+function shClose(){shOpen=false;shAsk=null;document.getElementById('shlayer').innerHTML=''}
+function shCopy(txt){
+  const fb=()=>{try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'コピーしました':'コピーできませんでした')}catch(e){toast('コピーできませんでした')}};
+  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(()=>toast('コピーしました'),fb);else fb()}catch(e){fb()}
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-sh]');if(!el)return;
+  const a=el.dataset.sh;
+  if(a==='open'){shDlg();return}
+  if(a==='close'||a==='no'){shClose();return}
+  if(a==='start'){shStart();shBar();shDlg();return}
+  if(a==='join'){const id=shAsk;shClose();shJoin(id);return}
+  if(a==='copy'){shCopy(shLink());return}
+  if(a==='line'){const t='ゴルフのスコアをみんなで入力しよう（握り計算）\n'+shLink();location.href='https://line.me/R/share?text='+encodeURIComponent(t);return}
+  if(a==='stop'){sh=null;shStore();shClose();shBar();render();toast('このスマホは共有をやめました（スコアは残ります）');return}
+});
+function shEntry(){
+  if(!canShare)return '';
+  return sh?`<button class="shentry on" data-sh="open"><b>みんなで入力中</b><small>QRコードを出す</small></button>`
+    :`<button class="shentry" data-sh="open"><b>みんなで入力する</b><small>同じ組のスマホでも入力できるようにする（QRコード）</small></button>`;
+}
+function shPanel(){
+  if(!canShare)return '';
+  return `<div class="panel"><h2>みんなで入力</h2><p class="note">${sh?'このラウンドを同じ組のスマホと共有しています。':'同じ組の人のスマホでも、このラウンドを入力できるようにします。'}</p>${shEntry()}</div>`;
+}
+const shLayer=document.createElement('div');shLayer.id='shlayer';document.body.appendChild(shLayer);
+shBar();
+{const q=new URLSearchParams(location.search),rid=(q.get('r')||'').toLowerCase();
+  if(q.has('r'))history.replaceState(null,'',location.pathname);
+  if(canShare&&/^[a-z0-9]{8,16}$/.test(rid)){
+    if(sh&&sh.id===rid){shSync()}
+    else{const has=st.holes.some(H=>H.s.some(x=>x!=null));if(has||sh){shAsk=rid;shDlg()}else shJoin(rid)}
+  }else if(sh)shSync();
+}
+
 render();
 }
 </script>

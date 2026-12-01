@@ -1,6 +1,6 @@
 // オフラインでも開けるようにするためのキャッシュ
-const CACHE = 'golf-score-v31';
-const FILES = ['./', './index.html', './score.html', './oly.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
+const CACHE = 'golf-score-v32';
+const FILES = ['./', './index.html', './score.html', './oly.html', './qr.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -15,6 +15,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === location.origin && /\.php$/.test(url.pathname)) return;
   if (url.origin === location.origin) {
     e.respondWith(
       fetch(req).then(res => {
