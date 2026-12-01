@@ -254,6 +254,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sedbox .row{margin-top:8px}.sedbox .pts{font-size:12px;color:var(--mute);margin-top:6px}.sedbox{max-height:88vh;overflow:auto}
 .cpick input[type=search]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
 .cpick #cres .opts{margin-top:8px}.creg{margin-top:10px;padding:12px;border:2px dashed #00a04a;border-radius:14px;background:#fff}.creg p{margin:0 0 6px}.creg .pars{margin:8px 0}
+.gridreg{margin:-4px 0 10px}.gridreg .tedit{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -559,7 +560,7 @@ function renderPlay1(){
       <div class="seg">${[2,3,4].map(x=>`<button class="${c.n===x?'on':''}" data-act="set" data-k="n" data-v="${x}">${x}人</button>`).join('')}</div>
       <p class="note" style="margin:14px 0 6px">名前（打順・ペアの並びにも使います）</p>
       <div class="mem">${c.names.slice(0,c.n).map((nm,i)=>`<label><b>${i+1}</b><input type="text" data-k="names.${i}" value="${esc(nm)}" placeholder="${i+1}人目の名前" aria-label="${i+1}人目の名前"></label>`).join('')}</div>`;
-    const regUI=`<div class="row"><button class="bn mini" data-act="regtog">${st.regOpen?'▲':'▼'} オリンピックレギュレーション</button></div>${st.regOpen?`<div class="tedit"><p class="note" style="margin:0 0 6px">タップで使う／使わない、−＋で点数</p>${c.bonuses.map((b,i)=>`<div class="f">${/^c/.test(b.id)?`<div class="crow"><input type="text" data-k="bonuses.${i}.name" value="${esc(b.name)}" aria-label="名前"><button class="x" data-act="delBon" data-v="${i}" aria-label="削除">✕</button></div>`:`<button class="bn ${b.on!==false?'on':''} ${+b.pts<0&&b.on!==false?'neg-b':''}" data-act="regon" data-v="${i}">${b.on!==false?'✓ ':''}${esc(b.name)}</button>`}<div class="par pstep"><button data-act="bpts" data-v="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${+b.pts<0?'neg':''}">${sgt(+b.pts)}</span><button data-act="bpts" data-v="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`).join('')}<div class="row"><button class="bn" data-act="addBon">＋ 加点を追加</button><button class="bn" data-act="addMinus">− 減点を追加</button></div><p class="note">追加したものは名前を入れられます（✕で削除）。ニアピンはショート、ドラコンはロングだけに出ます。メダルの点数は「設定」タブで変えられます。</p></div>`:''}`;
+    const regUI=regUIHtml(c);
     const gb=(k,on,l)=>`<button class="bn ${on?'on':''}" data-act="game" data-v="${k}">${on?'✓ ':''}${l}</button>`;
     const gameUI=`<p class="note" style="margin:14px 0 6px">やるゲーム（ラスとホールマッチはどちらか一方）</p><div class="row" style="margin-top:0">${gb('oly',c.olyOn,'オリンピック')}${gb('ras',c.vegas.on,'ラスベガス')}${gb('hm',c.hm.on,'ホールマッチ')}</div>
       ${(c.vegas.on&&c.n<3)||(c.hm.on&&c.n<4)?`<p class="note neg">${c.hm.on&&c.n<4?'ホールマッチは4人のときだけ。':''}${c.vegas.on&&c.n<3?'ラスは3人以上のときだけ。':''}</p>`:''}`;
@@ -620,6 +621,9 @@ function holeRows(grid){
 }
 const startDone=()=>{const H0=st.holes[SI()];return H0.halfOk===true||(H0.halfOk!==false&&P().some((_,i)=>H0.s[i]!=null))};
 const modeBar=()=>`<div class="seg modeseg"><button class="${st.mode==='grid'?'on':''}" data-act="mode" data-v="grid">一覧で入力</button><button class="${st.mode!=='grid'?'on':''}" data-act="mode" data-v="hole">1ホールずつ入力</button></div>`;
+function regUIHtml(c){
+  return `<div class="row"><button class="bn mini" data-act="regtog">${st.regOpen?'▲':'▼'} オリンピックレギュレーション</button></div>${st.regOpen?`<div class="tedit"><p class="note" style="margin:0 0 6px">タップで使う／使わない、−＋で点数</p>${c.bonuses.map((b,i)=>`<div class="f">${/^c/.test(b.id)?`<div class="crow"><input type="text" data-k="bonuses.${i}.name" value="${esc(b.name)}" aria-label="名前"><button class="x" data-act="delBon" data-v="${i}" aria-label="削除">✕</button></div>`:`<button class="bn ${b.on!==false?'on':''} ${+b.pts<0&&b.on!==false?'neg-b':''}" data-act="regon" data-v="${i}">${b.on!==false?'✓ ':''}${esc(b.name)}</button>`}<div class="par pstep"><button data-act="bpts" data-v="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${+b.pts<0?'neg':''}">${sgt(+b.pts)}</span><button data-act="bpts" data-v="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`).join('')}<div class="row"><button class="bn" data-act="addBon">＋ 加点を追加</button><button class="bn" data-act="addMinus">− 減点を追加</button></div><p class="note">追加したものは名前を入れられます（✕で削除）。ニアピンはショート、ドラコンはロングだけに出ます。メダルの点数は「設定」タブで変えられます。</p></div>`:''}`;
+}
 function renderGrid(){
   const c=C(),t=totals(),names=P(),hA=hmOn(),o=PO();
   const sumStr=(a,b)=>names.map((_,i)=>o.slice(a,b).reduce((x,h)=>x+(st.holes[h].s[i]||0),0));
@@ -629,7 +633,7 @@ function renderGrid(){
   const tops=names.map((nm,i)=>`<div class="gtot"><span>${esc(nm)}</span><b class="${t.tot[i]<0?'neg':t.tot[i]>0?'pos':''}">${sgy(t.tot[i])}</b><em>${t.str[i]||0}打</em></div>`).join('');
   const rows=holeRows(true).split('</tr>');
   const half1=rows.slice(0,9).join('</tr>')+'</tr>',half2=rows.slice(9,18).join('</tr>')+'</tr>';
-  return `${modeBar()}<div class="panel gridp"><div class="gtots">${tops}</div>
+  return `${modeBar()}${c.olyOn?`<div class="gridreg">${regUIHtml(c)}</div>`:''}<div class="panel gridp"><div class="gtots">${tops}</div>
     <div class="scroll"><table class="gtab"><thead><tr><th>H</th><th>Par</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}${vegasOn()?'<th>ラス</th>':''}${hA?'<th>HM</th>':''}</tr></thead>
     <tbody>${half1}<tr class="tot"><td>${lab[0]}</td><td>${parSum(0,9)}</td>${f.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr>${half2}<tr class="tot"><td>${lab[1]}</td><td>${parSum(9,18)}</td>${l.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr></tbody></table></div>
     <p class="note">打数の欄をタップすると、打数・メダル・加点を入れる画面が出ます。Parはタップで3→4→5と変わります。ホール番号をタップすると、そのホールの「1ホールずつ入力」に移ります（ラスのペアやホールマッチ倍率を変えるとき）。</p></div>`;
