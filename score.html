@@ -729,7 +729,7 @@ function sedHtml(){
   const bn=oh?c.bonuses.filter(b=>b.on!==false&&bonPar(b,par)&&b.auto!=='birdie').map(b=>`<button class="bn ${H.b[i][b.id]?'on':''} ${+b.pts<0?'neg-b':''}" data-act="bon" data-p="${i}" data-v="${esc(b.id)}">${esc(b.name)}<small>${sgt(+b.pts)}</small></button>`).join(''):'';
   return `<div class="dlg" data-act="sedClose"><div class="sedbox" data-act="noop"><p>${h+1}番（Par ${par}）　${esc(P()[i])}</p>
     <div class="sgrid">${b}</div>${oh?`<div class="row">${md}</div><div class="row">${bn}</div><div class="pts">このホール：獲得 ${olyRaw(h)[i]}点</div>`:''}
-    <div class="btns"><button class="btn sub" data-act="sset" data-v="x" style="flex:1">消す</button><button class="btn ${st.sed.full?'sub':''}" data-act="sedClose" style="flex:1">閉じる</button>${st.sed.full?'<button class="btn" data-act="snext" style="flex:1">次の人 ›</button>':''}</div></div></div>`;
+    <div class="btns"><button class="btn sub" data-act="sset" data-v="x" style="flex:1">消す</button><button class="btn" data-act="sedClose" style="flex:1">閉じる</button></div></div></div>`;
 }
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.tab));
