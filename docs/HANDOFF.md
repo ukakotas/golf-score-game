@@ -27,6 +27,7 @@
 | `index.html` | 最初の画面（メニュー：スコアを入れて遊ぶ／集計だけ／つづきから） |
 | `score.html` | スコア入力・オリ／ラス／ホールマッチの計算・集計・設定（本体） |
 | `oly.html` | オリンピックの集計だけのページ |
+| `sync.php` / `qr.js` | 「みんなで入力」：同じラウンドを複数のスマホで共有（サーバーの `~/nigiri-data/rounds/` に保存）と、QRコードを作る部品（MIT） |
 | `count.php` / `stats.php` | 利用回数のカウンターと、鍵付きの集計ページ（さくら用。PHP が動くサーバーでだけ動く） |
 | `manifest.webmanifest` / `sw.js` / `icons/` | ホーム画面に追加・電波なしで動く仕組み・アイコン（`og.png` は LINE 用プレビュー） |
 | `infra/deploy-sakura.sh` | さくらのレンタルサーバーへ送るスクリプト（Mac で実行） |
@@ -62,7 +63,7 @@ bash infra/deploy-sakura.sh --update   # 2回目以降（先に git pull）
 
 ## 6. まだ残っていること
 
-1. **さくら用スクリプトが PHP を送らない**：`infra/deploy-sakura.sh` はルートの `*.html` しか送らないため、`count.php` / `stats.php` が送られない。カウンターを使うなら、スクリプトに `*.php` を加える必要がある（もう一つのセッションで対応）。
+1. ~~さくら用スクリプトが PHP を送らない~~：`*.php` と `qr.js` も送るよう対応済み（12/1）。
 2. **Codex での点検**：OpenAI の API キーが未登録のため未実施。作業環境の設定 → Network secrets に `api.openai.com` のキーを登録すれば、新しいセッションで実施できる。
 3. **App Store 版**：未着手。案は「今の Web アプリを Capacitor で iPhone アプリにする」。Apple Developer Program（年会費）と Mac（Xcode）が必要。アプリ内で金額（円）を出さないこと。
 4. **ゴルフ場のパー**：楽天GORA の API はホールごとのパーを返さない（合計パーのみ）。今は「自分で登録して次から選ぶ」方式。

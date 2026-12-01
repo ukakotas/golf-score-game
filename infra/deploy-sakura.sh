@@ -25,7 +25,7 @@ done
 
 cd "$(dirname "$0")/.."
 shopt -s nullglob
-PAGES=(*.html)
+PAGES=(*.html *.php qr.js)
 ICONS=(icons/*)
 for f in index.html manifest.webmanifest sw.js; do
   [[ -f "$f" ]] || { echo "ファイルが見つかりません: $f（リポジトリのフォルダで実行してください）" >&2; exit 1; }
