@@ -268,6 +268,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .saong{margin:8px 0 0;font-size:13px;font-weight:700;color:#c0392b;background:#fdecea;border-radius:8px;padding:6px 8px}.saox{color:#fff;background:#c0392b;border-radius:5px;padding:1px 4px;font-size:10px;margin-left:3px}
 .gtools{display:flex;justify-content:flex-end;margin:-4px 0 10px}.regrow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}.regrow .hidebtn{margin-left:auto}.regrow [data-act=regtog]{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.hidebtn{flex:none;white-space:nowrap}.hidebtn.on{background:#0b0f0d;color:#fff}
 @media(max-width:380px){.gtots{gap:4px;grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}.gtot{padding:5px 2px}.gtot .gk{padding:0 1px;gap:1px}.gtot .gk b{font-size:11px}.gtot .gk.sum b{font-size:12px}.gtot .gk i{font-size:8px}}
+.sedbox .btns .btn{white-space:nowrap;padding-left:6px;padding-right:6px}.adjrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed #cfdcd5}.adjrow>span{font-size:13px;font-weight:700;color:var(--mute)}.rsub{font-size:12px;font-weight:800;color:var(--mute);margin:10px 0 4px}
 </style>
 </head>
 <body>
@@ -516,7 +517,7 @@ function olyRaw(h){
     let p=0;const m=c.medals.find(x=>x.on&&x.id===H.m[i]);
     if(m)p+=+m.pts||0;
     c.bonuses.forEach(b=>{if(b.on===false||!bonPar(b,c.pars[h]))return;if(b.auto==='birdie'){if(H.s[i]!=null&&H.s[i]<=c.pars[h]-1)p+=+b.pts||0}else if(H.b[i]&&H.b[i][b.id])p+=(+b.pts||0)*H.b[i][b.id]});
-    return p*omOf(H);
+    return p*omOf(H)+(+(H.adj&&H.adj[i])||0);
   });
 }
 const bonPar=(b,par)=>!b.par||+b.par===par;
@@ -551,7 +552,7 @@ function renderPlay1(){
     return `<section class="pc ${tk?'pc'+tk:''}"><div class="r1"><span class="nm">${esc(nm)}</span>${tk?`<b class="tg t${tk}">${tk}</b>`:''}
       <span class="hsum">${s==null?'<span class="hwait">打数を選んでください</span>':`<span class="hst">${s}打 ${relName(d)}</span>${lines?`<span class="hpts">${lines}</span>`:''}`}</span></div>
       <div class="sbtns">${Array.from({length:7},(_,k)=>par-2+k).filter(x=>x>=1).map(x=>`<button class="sb ${s===x?'on':''} ${x<par?'u':''}" data-act="sval" data-p="${i}" data-v="${x}">${x}<small>${SHORT[x-par]}</small></button>`).join('')}<button class="sb ${s!=null&&s>par+4?'on':''}" data-act="sp" data-p="${i}" aria-label="もっと多い打数">${s!=null&&s>par+4?s:'＋'}<small>${s!=null&&s>par+4?'+'+(s-par):'それ以上'}</small></button></div>
-      ${oh?`<div class="row">${medals}</div><div class="row">${bons}</div>${saoNG(H,i)?`<p class="saong">⚠ ${SAO_MSG}</p>`:''}`:''}</section>`;
+      ${oh?`<div class="row">${medals}</div><div class="row">${bons}</div>${saoNG(H,i)?`<p class="saong">⚠ ${SAO_MSG}</p>`:''}${adjHtml(h,i)}`:''}</section>`;
   }).join('');
   let vp='';
   if(c.vegas.on&&c.n<3)vp=`<div class="panel"><h2>ラスベガス</h2><p class="note">ラスベガスは3人か4人のときに計算します。</p></div>`;
@@ -643,7 +644,7 @@ const startDone=()=>{const H0=st.holes[SI()];return H0.halfOk===true||(H0.halfOk
 const hideBtn=()=>`<button class="bn mini hidebtn ${st.hide?'on':''}" data-act="hidePts">${st.hide?'点数を出す':'点数を隠す'}</button>`;
 const modeBar=()=>`<div class="seg modeseg"><button class="${st.mode==='grid'?'on':''}" data-act="mode" data-v="grid">一覧で入力</button><button class="${st.mode!=='grid'?'on':''}" data-act="mode" data-v="hole">1ホールずつ入力</button></div>`;
 function regUIHtml(c,extra=''){
-  return `<div class="row regrow"><button class="bn mini" data-act="regtog">${st.regOpen?'▲':'▼'} オリンピックレギュレーション</button>${extra}</div>${st.regOpen?`<div class="tedit"><div class="f" style="margin-bottom:10px"><span style="font-weight:700">オリ倍率（基本）</span><div class="par omstep ${(+c.omDef||1)>1?'up':''}"><button data-act="omdef" data-v="-1" aria-label="下げる">−</button><label>×<input type="number" value="${+c.omDef||1}" readonly></label><button data-act="omdef" data-v="1" aria-label="上げる">＋</button></div></div><p class="note" style="margin:-4px 0 10px">まだ始めていないホールの倍率になります。ホールごとの倍率は、一覧のホール番号の下の −＋ で変えます。</p><p class="note" style="margin:0 0 6px">タップで使う／使わない、−＋で点数</p>${c.bonuses.map((b,i)=>`<div class="f">${/^c/.test(b.id)?`<div class="crow"><input type="text" data-k="bonuses.${i}.name" value="${esc(b.name)}" aria-label="名前"><button class="x" data-act="delBon" data-v="${i}" aria-label="削除">✕</button></div>`:`<button class="bn ${b.on!==false?'on':''} ${+b.pts<0&&b.on!==false?'neg-b':''}" data-act="regon" data-v="${i}">${b.on!==false?'✓ ':''}${esc(b.name)}</button>`}<div class="par pstep"><button data-act="bpts" data-v="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${+b.pts<0?'neg':''}">${sgt(+b.pts)}</span><button data-act="bpts" data-v="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`).join('')}<div class="row"><button class="bn" data-act="addBon">＋ 加点を追加</button><button class="bn" data-act="addMinus">− 減点を追加</button></div><p class="note">追加したものは名前を入れられます（✕で削除）。ニアピンはショート、ドラコンはロングだけに出ます。メダルの点数は「設定」タブで変えられます。</p></div>`:''}`;
+  return `<div class="row regrow"><button class="bn mini" data-act="regtog">${st.regOpen?'▲':'▼'} オリンピックレギュレーション</button>${extra}</div>${st.regOpen?`<div class="tedit"><div class="f" style="margin-bottom:10px"><span style="font-weight:700">オリ倍率（基本）</span><div class="par omstep ${(+c.omDef||1)>1?'up':''}"><button data-act="omdef" data-v="-1" aria-label="下げる">−</button><label>×<input type="number" value="${+c.omDef||1}" readonly></label><button data-act="omdef" data-v="1" aria-label="上げる">＋</button></div></div><p class="note" style="margin:-4px 0 10px">まだ始めていないホールの倍率になります。ホールごとの倍率は、一覧のホール番号の下の −＋ で変えます。</p><p class="note" style="margin:0 0 6px">タップで使う／使わない、−＋で点数</p><p class="rsub">メダル</p>${c.medals.map((m,i)=>`<div class="f"><button class="bn ${m.on?'on':''}" data-act="medon" data-v="${i}">${m.on?'✓ ':''}${esc(m.name)}</button><div class="par pstep"><button data-act="mpts" data-v="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${+m.pts<0?'neg':''}">${sgt(+m.pts)}</span><button data-act="mpts" data-v="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`).join('')}<p class="rsub">加点・減点</p>${c.bonuses.map((b,i)=>`<div class="f">${/^c/.test(b.id)?`<div class="crow"><input type="text" data-k="bonuses.${i}.name" value="${esc(b.name)}" aria-label="名前"><button class="x" data-act="delBon" data-v="${i}" aria-label="削除">✕</button></div>`:`<button class="bn ${b.on!==false?'on':''} ${+b.pts<0&&b.on!==false?'neg-b':''}" data-act="regon" data-v="${i}">${b.on!==false?'✓ ':''}${esc(b.name)}</button>`}<div class="par pstep"><button data-act="bpts" data-v="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${+b.pts<0?'neg':''}">${sgt(+b.pts)}</span><button data-act="bpts" data-v="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`).join('')}<div class="row"><button class="bn" data-act="addBon">＋ 加点を追加</button><button class="bn" data-act="addMinus">− 減点を追加</button></div><p class="note">追加したものは名前を入れられます（✕で削除）。ニアピンはショート、ドラコンはロングだけに出ます。</p></div>`:''}`;
 }
 function renderGrid(){
   const c=C(),t=totals(),names=P(),hA=hmOn(),o=PO();
@@ -761,6 +762,7 @@ function hedHtml(){
     <button class="bn mini" data-act="goHole" data-v="${h}" style="margin-top:10px">このホールを「1ホールずつ入力」で開く（ペアを変えるときなど）</button>
     <div class="btns"><button class="btn" data-act="hedClose" style="flex:1">閉じる</button></div></div></div>`;
 }
+const adjHtml=(h,i)=>{const H=st.holes[h],a=+(H.adj&&H.adj[i])||0;return `<div class="adjrow"><span>オリの点数を直す</span><div class="par pstep"><button data-act="oadj" data-h="${h}" data-p="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${a<0?'neg':''}">${a?sgt(a):'±0'}</span><button data-act="oadj" data-h="${h}" data-p="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`};
 function sedHtml(){
   const {h,i}=st.sed,c=C(),par=c.pars[h],cur=st.holes[h].s[i];
   const lab=d=>d<=-3?'アルバ':d===-2?'イーグル':d===-1?'バーディ':d===0?'パー':d===1?'ボギー':d===2?'ダボ':d===3?'トリ':'+'+d;
@@ -769,8 +771,8 @@ function sedHtml(){
   const md=oh?c.medals.filter(m=>m.on).map(m=>`<button class="md md-${esc(m.id)} ${m.id.startsWith('c')?'custom':''} ${H.m[i]===m.id?'on':''}" data-act="medal" data-p="${i}" data-v="${esc(m.id)}">${esc(m.name==='ダイヤモンド'?'ダイヤ':m.name)}<small>${m.pts}</small></button>`).join(''):'';
   const bn=oh?c.bonuses.filter(b=>b.on!==false&&bonPar(b,par)&&b.auto!=='birdie').map(b=>`<button class="bn ${H.b[i][b.id]?'on':''} ${+b.pts<0?'neg-b':''}" data-act="bon" data-p="${i}" data-v="${esc(b.id)}">${esc(b.name)}<small>${sgt(+b.pts)}</small></button>`).join(''):'';
   return `<div class="dlg" data-act="sedClose"><div class="sedbox" data-act="noop"><p>${h+1}番（Par ${par}）　${esc(P()[i])}</p>
-    <div class="sgrid">${b}</div>${oh?`<div class="row">${md}</div><div class="row">${bn}</div>${saoNG(H,i)?`<p class="saong">⚠ ${SAO_MSG}</p>`:''}${st.hide?'':`<div class="pts">このホール：獲得 ${olyRaw(h)[i]}点</div>`}`:''}
-    <div class="btns"><button class="btn sub" data-act="sset" data-v="x" style="flex:1">消す</button><button class="btn" data-act="sedClose" style="flex:1">閉じる</button></div></div></div>`;
+    <div class="sgrid">${b}</div>${oh?`<div class="row">${md}</div><div class="row">${bn}</div>${saoNG(H,i)?`<p class="saong">⚠ ${SAO_MSG}</p>`:''}${adjHtml(h,i)}${st.hide?'':`<div class="pts">このホール：獲得 ${olyRaw(h)[i]}点</div>`}`:''}
+    <div class="btns"><button class="btn sub" data-act="sset" data-v="x" style="flex:1">消す</button><button class="btn sub" data-act="sedClose" style="flex:1">閉じる</button>${st.sed.full?'<button class="btn" data-act="snext" style="flex:1.3">次へ ▶</button>':''}</div></div></div>`;
 }
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.tab));
@@ -868,6 +870,9 @@ document.addEventListener('click',e=>{
     case 'delMedal':c.medals.splice(+v,1);break;
     case 'addBon':c.bonuses.push({id:uid(),name:'新しい加点',desc:'',pts:1});break;
     case 'addMinus':c.bonuses.push({id:uid(),name:'新しい減点',desc:'',pts:-1});break;
+    case 'oadj':{const hh=+el.dataset.h,HH=st.holes[hh];if(!HH||!(p>=0))return;HH.adj=HH.adj&&typeof HH.adj==='object'?HH.adj:{};const nv=Math.max(-99,Math.min(99,(+HH.adj[p]||0)+ +el.dataset.d));if(nv)HH.adj[p]=nv;else delete HH.adj[p];break}
+    case 'mpts':{const m=c.medals[+v];if(m)m.pts=Math.max(-99,Math.min(99,(+m.pts||0)+ +el.dataset.d));break}
+    case 'medon':{const m=c.medals[+v];if(m)m.on=!m.on;break}
     case 'bpts':{const b=c.bonuses[+v];if(b)b.pts=Math.max(-99,Math.min(99,(+b.pts||0)+ +el.dataset.d));break}
     case 'delBon':c.bonuses.splice(+v,1);break;
     case 'askReset':st.dlg='reset';break;
