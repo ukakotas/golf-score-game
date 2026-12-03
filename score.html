@@ -270,6 +270,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 @media(max-width:380px){.gtots{gap:4px;grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}.gtot{padding:5px 2px}.gtot .gk{padding:0 1px;gap:1px}.gtot .gk b{font-size:11px}.gtot .gk.sum b{font-size:12px}.gtot .gk i{font-size:8px}}
 .sedbox .btns .btn{white-space:nowrap;padding-left:6px;padding-right:6px}.adjrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed #cfdcd5}.adjrow>span{font-size:13px;font-weight:700;color:var(--mute)}.rsub{font-size:12px;font-weight:800;color:var(--mute);margin:10px 0 4px}
 .ghseg{margin:0 0 8px}.ghseg button{padding:8px 4px;font-size:14px}
+.linkb{display:block;margin:8px 0 0;padding:6px 0;background:none;border:0;color:#00843d;font-weight:700;font-size:13px;text-decoration:underline;text-align:left}
 </style>
 </head>
 <body>
@@ -670,7 +671,7 @@ function renderGrid(){
 function renderPlay(){
   if(!startDone())return renderPlay1();
   if(st.mode==='grid')return renderGrid();
-  return modeBar()+`<div class="gtools">${hideBtn()}</div>`+renderPlay1();
+  const c=C();return modeBar()+(c.olyOn?`<div class="gridreg">${regUIHtml(c,hideBtn())}</div>`:`<div class="gtools">${hideBtn()}</div>`)+renderPlay1();
 }
 function renderSum(){
   const c=C(),t=totals(),names=P();
@@ -766,7 +767,7 @@ function hedHtml(){
     <button class="bn mini" data-act="goHole" data-v="${h}" style="margin-top:10px">このホールを「1ホールずつ入力」で開く（ペアを変えるときなど）</button>
     <div class="btns"><button class="btn" data-act="hedClose" style="flex:1">閉じる</button></div></div></div>`;
 }
-const adjHtml=(h,i)=>{const H=st.holes[h],a=+(H.adj&&H.adj[i])||0;return `<div class="adjrow"><span>オリの点数を直す</span><div class="par pstep"><button data-act="oadj" data-h="${h}" data-p="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${a<0?'neg':''}">${a?sgt(a):'±0'}</span><button data-act="oadj" data-h="${h}" data-p="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`};
+const adjHtml=(h,i)=>{const H=st.holes[h],a=+(H.adj&&H.adj[i])||0;return `<div class="adjrow"><span>急な加点・減点</span><div class="par pstep"><button data-act="oadj" data-h="${h}" data-p="${i}" data-d="-1" aria-label="1点下げる">−</button><span class="${a<0?'neg':''}">${a?sgt(a):'±0'}</span><button data-act="oadj" data-h="${h}" data-p="${i}" data-d="1" aria-label="1点上げる">＋</button></div></div>`};
 function sedHtml(){
   const {h,i}=st.sed,c=C(),par=c.pars[h],cur=st.holes[h].s[i];
   const lab=d=>d<=-3?'アルバ':d===-2?'イーグル':d===-1?'バーディ':d===0?'パー':d===1?'ボギー':d===2?'ダボ':d===3?'トリ':'+'+d;
@@ -775,7 +776,7 @@ function sedHtml(){
   const md=oh?c.medals.filter(m=>m.on).map(m=>`<button class="md md-${esc(m.id)} ${m.id.startsWith('c')?'custom':''} ${H.m[i]===m.id?'on':''}" data-act="medal" data-p="${i}" data-v="${esc(m.id)}">${esc(m.name==='ダイヤモンド'?'ダイヤ':m.name)}<small>${m.pts}</small></button>`).join(''):'';
   const bn=oh?c.bonuses.filter(b=>b.on!==false&&bonPar(b,par)&&b.auto!=='birdie').map(b=>`<button class="bn ${H.b[i][b.id]?'on':''} ${+b.pts<0?'neg-b':''}" data-act="bon" data-p="${i}" data-v="${esc(b.id)}">${esc(b.name)}<small>${sgt(+b.pts)}</small></button>`).join(''):'';
   return `<div class="dlg" data-act="sedClose"><div class="sedbox" data-act="noop"><p>${h+1}番（Par ${par}）　${esc(P()[i])}</p>
-    <div class="sgrid">${b}</div>${oh?`<div class="row">${md}</div><div class="row">${bn}</div>${saoNG(H,i)?`<p class="saong">⚠ ${SAO_MSG}</p>`:''}${adjHtml(h,i)}${st.hide?'':`<div class="pts">このホール：獲得 ${olyRaw(h)[i]}点</div>`}`:''}
+    <div class="sgrid">${b}</div>${oh?`<div class="row">${md}</div><div class="row">${bn}</div>${saoNG(H,i)?`<p class="saong">⚠ ${SAO_MSG}</p>`:''}${adjHtml(h,i)}<button class="linkb" data-act="regopen">金・バーディーなどの点数を変える ›</button>${st.hide?'':`<div class="pts">このホール：獲得 ${olyRaw(h)[i]}点</div>`}`:''}
     <div class="btns"><button class="btn sub" data-act="sset" data-v="x" style="flex:1">消す</button><button class="btn sub" data-act="sedClose" style="flex:1">閉じる</button>${st.sed.full?'<button class="btn" data-act="snext" style="flex:1.3">次へ ▶</button>':''}</div></div></div>`;
 }
 function render(){
@@ -875,6 +876,7 @@ document.addEventListener('click',e=>{
     case 'addBon':c.bonuses.push({id:uid(),name:'新しい加点',desc:'',pts:1});break;
     case 'addMinus':c.bonuses.push({id:uid(),name:'新しい減点',desc:'',pts:-1});break;
     case 'ghalf':st.gh=v;break;
+    case 'regopen':st.sed=null;st.regOpen=true;st.tab='play';setTimeout(()=>{const r=document.querySelector('.gridreg');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},50);break;
     case 'oadj':{const hh=+el.dataset.h,HH=st.holes[hh];if(!HH||!(p>=0))return;HH.adj=HH.adj&&typeof HH.adj==='object'?HH.adj:{};const nv=Math.max(-99,Math.min(99,(+HH.adj[p]||0)+ +el.dataset.d));if(nv)HH.adj[p]=nv;else delete HH.adj[p];break}
     case 'mpts':{const m=c.medals[+v];if(m)m.pts=Math.max(-99,Math.min(99,(+m.pts||0)+ +el.dataset.d));break}
     case 'medon':{const m=c.medals[+v];if(m)m.on=!m.on;break}
