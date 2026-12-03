@@ -269,6 +269,7 @@ header h1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gtools{display:flex;justify-content:flex-end;margin:-4px 0 10px}.regrow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}.regrow .hidebtn{margin-left:auto}.regrow [data-act=regtog]{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.hidebtn{flex:none;white-space:nowrap}.hidebtn.on{background:#0b0f0d;color:#fff}
 @media(max-width:380px){.gtots{gap:4px;grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}.gtot{padding:5px 2px}.gtot .gk{padding:0 1px;gap:1px}.gtot .gk b{font-size:11px}.gtot .gk.sum b{font-size:12px}.gtot .gk i{font-size:8px}}
 .sedbox .btns .btn{white-space:nowrap;padding-left:6px;padding-right:6px}.adjrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed #cfdcd5}.adjrow>span{font-size:13px;font-weight:700;color:var(--mute)}.rsub{font-size:12px;font-weight:800;color:var(--mute);margin:10px 0 4px}
+.ghseg{margin:0 0 8px}.ghseg button{padding:8px 4px;font-size:14px}
 </style>
 </head>
 <body>
@@ -658,9 +659,12 @@ function renderGrid(){
     return `<div class="gtot"><span>${esc(nm)}</span>${oA?`<div class="gk"><i>オ</i><b class="${pc(o)}">${sgy(o)}</b></div>`:''}${rA?`<div class="gk"><i>ラ</i><b class="${pc(r)}">${sgy(r)}</b></div>`:''}${hA2?`<div class="gk"><i>HM</i><b class="${pc(hm)}">${sgy(hm)}</b></div>`:''}${[oA,rA,hA2].filter(Boolean).length>1?`<div class="gk sum"><i>計</i><b class="${pc(t.tot[i])}">${sgy(t.tot[i])}</b></div>`:''}<em>${t.str[i]||0}打</em></div>`}).join('');
   const rows=holeRows(true).split('</tr>');
   const half1=rows.slice(0,9).join('</tr>')+'</tr>',half2=rows.slice(9,18).join('</tr>')+'</tr>';
-  return `${modeBar()}${c.olyOn?`<div class="gridreg">${regUIHtml(c,hideBtn())}</div>`:`<div class="gtools">${hideBtn()}</div>`}<div class="panel gridp"><div class="gtots">${tops}</div>
+  const frontDone=o.slice(0,9).every(h=>names.every((_,i)=>st.holes[h].s[i]!=null));
+  const gh=st.gh||(frontDone?'b':'f');
+  const ghSeg=`<div class="seg ghseg"><button class="${gh==='f'?'on':''}" data-act="ghalf" data-v="f">前半 ${lab[0]}</button><button class="${gh==='b'?'on':''}" data-act="ghalf" data-v="b">後半 ${lab[1]}</button><button class="${gh==='a'?'on':''}" data-act="ghalf" data-v="a">全部</button></div>`;
+  return `${modeBar()}${c.olyOn?`<div class="gridreg">${regUIHtml(c,hideBtn())}</div>`:`<div class="gtools">${hideBtn()}</div>`}<div class="panel gridp"><div class="gtots">${tops}</div>${ghSeg}
     <div class="scroll"><table class="gtab"><colgroup><col style="width:66px">${names.map(()=>'<col>').join('')}</colgroup><thead><tr><th>H・Par</th>${names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead>
-    <tbody>${half1}<tr class="tot"><td>${lab[0]} <small>${parSum(0,9)}</small></td>${f.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr>${half2}<tr class="tot"><td>${lab[1]} <small>${parSum(9,18)}</small></td>${l.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr></tbody></table></div>
+    <tbody>${gh!=='b'?`${half1}<tr class="tot"><td>${lab[0]} <small>${parSum(0,9)}</small></td>${f.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr>`:''}${gh!=='f'?`${half2}<tr class="tot"><td>${lab[1]} <small>${parSum(9,18)}</small></td>${l.map(x=>`<td>${x||''}</td>`).join('')}${ex}</tr>`:''}</tbody></table></div>
     ${vegasOn()||hmOn()?'<p class="note"><b class="tg tA">A</b><b class="tg tB">B</b> はそのホールのラス・ホールマッチのチームです（緑がA、黄色がB）。</p>':''}<p class="note">打数の欄をタップすると、打数・メダル・加点を入れる画面が出ます。Parはタップで3→4→5と変わります。ホール番号の下の −＋ でそのホールのオリ倍率、Pの数字をタップでパー（3→4→5）が変わります。ホール番号をタップすると、ホールマッチ倍率なども変えられます。</p></div>`;
 }
 function renderPlay(){
@@ -870,6 +874,7 @@ document.addEventListener('click',e=>{
     case 'delMedal':c.medals.splice(+v,1);break;
     case 'addBon':c.bonuses.push({id:uid(),name:'新しい加点',desc:'',pts:1});break;
     case 'addMinus':c.bonuses.push({id:uid(),name:'新しい減点',desc:'',pts:-1});break;
+    case 'ghalf':st.gh=v;break;
     case 'oadj':{const hh=+el.dataset.h,HH=st.holes[hh];if(!HH||!(p>=0))return;HH.adj=HH.adj&&typeof HH.adj==='object'?HH.adj:{};const nv=Math.max(-99,Math.min(99,(+HH.adj[p]||0)+ +el.dataset.d));if(nv)HH.adj[p]=nv;else delete HH.adj[p];break}
     case 'mpts':{const m=c.medals[+v];if(m)m.pts=Math.max(-99,Math.min(99,(+m.pts||0)+ +el.dataset.d));break}
     case 'medon':{const m=c.medals[+v];if(m)m.on=!m.on;break}
