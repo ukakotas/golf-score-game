@@ -1,0 +1,17 @@
+{
+  "name": "nigiri-keisan",
+  "private": true,
+  "version": "1.0.0",
+  "description": "握り計算（ゴルフのオリンピック・ラスベガス・ホールマッチ）iPhone アプリ版",
+  "scripts": {
+    "build:www": "node infra/build-app-www.mjs",
+    "sync:ios": "npm run build:www && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

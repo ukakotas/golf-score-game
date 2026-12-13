@@ -1,0 +1,12 @@
+{
+  "appId": "jp.newtypesign.nigiri",
+  "appName": "握り計算",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f2f7f4"
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

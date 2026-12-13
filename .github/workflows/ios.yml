@@ -1,0 +1,69 @@
+# iPhone アプリを組み立てて App Store Connect（TestFlight）へ送る
+# 動かし方：GitHub の「Actions」→「iPhone アプリ」→「Run workflow」
+# 必要な Secrets（Settings → Secrets and variables → Actions）:
+#   APPLE_TEAM_ID   … Apple Developer の Team ID（10文字）
+#   ASC_KEY_ID      … App Store Connect API キーの Key ID
+#   ASC_ISSUER_ID   … App Store Connect API の Issuer ID
+#   ASC_KEY_P8      … ダウンロードした AuthKey_XXXX.p8 の中身（全文）
+name: iPhone アプリ
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secrets の確認
+        run: |
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID; do
+            [ -n "${!v}" ] || { echo "Secret $v が登録されていません"; exit 1; }
+          done
+          [ -n "${{ secrets.ASC_KEY_P8 }}" ] || { echo "Secret ASC_KEY_P8 が登録されていません"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: アプリ用のファイルを作る
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:www
+          npx cap sync ios
+
+      - name: App Store Connect API キーを置く
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "${{ secrets.ASC_KEY_P8 }}" > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
+
+      - name: 組み立て（archive）
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            archive
+
+      - name: App Store Connect へ送る（TestFlight）
+        run: |
+          sed "s/TEAM_ID_PLACEHOLDER/$APPLE_TEAM_ID/" ios/ExportOptions.plist > build/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath build/App.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "送りました。ビルド番号: ${{ github.run_number }}（App Store Connect の TestFlight に数分〜30分で出ます）"
+
+      - name: 後片付け
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
